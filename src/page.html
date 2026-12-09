@@ -42,7 +42,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 <header class="top"><div class="col">
   <span class="tab">Program pengurangan sanksi · s.d. 30 Juni 2027</span>
   <h1>Berapa sanksi pajak Anda yang bisa dihapus?</h1>
-  <p class="lede">Siapkan surat STP atau SKP Anda, lalu jawab beberapa pertanyaan singkat. Makin cepat syaratnya dipenuhi, makin besar potongannya.</p>
+  <p class="lede">Siapkan surat STP atau SKP Anda, lalu jawab beberapa pertanyaan singkat. Potongan dihitung dari tanggal Anda membayar, bukan tanggal mengajukan permohonan.</p>
 </div></header>
 
 <style>
@@ -74,6 +74,8 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 .sum{font-size:18px;margin:0 0 18px}.sum b{white-space:nowrap}
 .must{border-left:5px solid var(--red);background:var(--pale);padding:14px 18px;font-size:19px;line-height:1.45;margin-bottom:24px}
 .must small{display:block;font-size:15px;color:var(--mute);margin-top:6px}
+.tag{display:inline-block;font:600 13px Inter,sans-serif;background:var(--red);color:#fff;padding:3px 9px;margin-bottom:8px;border-radius:2px}
+.later{border:1px solid var(--hair);border-left:5px solid var(--slate);padding:12px 18px;font-size:17px;line-height:1.45;margin:-10px 0 24px}.later .tag{background:var(--slate)}
 .res h2{font-size:23px;margin:26px 0 10px}
 .ladder{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
 .ladder li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);font-size:16px}
@@ -94,13 +96,14 @@ details.more{margin-top:22px;font-size:14px;color:var(--mute)}details.more summa
   <div class="big" id="rBig"></div>
   <p class="sum" id="rSum"></p>
   <div class="must" id="rMust"></div>
-  <div id="rLadW"><h2>Kalau terlambat</h2><ul class="ladder" id="rLad"></ul></div>
+  <div class="later" id="rLater" hidden></div>
+  <div id="rLadW"><h2 id="rLadH">Potongan menurut tanggal bayar</h2><ul class="ladder" id="rLad"></ul></div>
   <div id="rTodoW"><h2>Langkah berikutnya</h2><ol class="todo" id="rTodo"></ol></div>
   <h2>Pastikan juga</h2>
   <ul class="also">
     <li>Anda tidak sedang mengajukan gugatan atau upaya hukum lain atas surat ini (atau sudah dicabut).</li>
     <li>Yang dikurangi hanya sanksi yang belum dibayar.</li>
-    <li>Permohonan paling banyak 2 kali per surat (denda PBB 1 kali), paling lambat 1 Oktober 2028.</li>
+    <li>Permohonan paling banyak 2 kali per surat (denda PBB 1 kali). Batas pengajuannya 1 Oktober 2028, tapi itu bukan batas bayar.</li>
   </ul>
   <details class="more"><summary>Dasar hukum dan catatan</summary><div id="rMore"></div></details>
   <div class="again"><button type="button" class="ghost" id="edit">Ubah jawaban</button><button type="button" class="ghost" id="newC">Cek surat lain</button></div>
@@ -364,7 +367,7 @@ function result() {
     big.textContent = '0%'; $('rSum').textContent = '';
     const why = S.keb === 'diajukan' && PSA.SKP_PASAL.includes(S.pasal) ? 'Sanksi dalam SKP yang diajukan keberatan tidak bisa dimohonkan pengurangannya. Kalau nanti terbit STP bunga karena telat melunasi SKP itu (Pasal 19 ayat (1)), STP tersebut bisa dicek di sini.' : r.reason || '';
     $('rMust').innerHTML = esc(why) + (S.pasal === 'other' || S.pasal === 'p14_3' || S.pasal === 'p7' || r.status === 'late' ? '<small>Masih bisa mengajukan permohonan pengurangan sanksi biasa ke KPP (Pasal 36 ayat (1) huruf a UU KUP), tetapi tanpa besaran pasti.</small>' : '');
-    $('rLadW').hidden = !(r.tiers && r.tiers.length); $('rTodoW').hidden = true; $('docf').hidden = true;
+    $('rLadW').hidden = !(r.tiers && r.tiers.length); $('rTodoW').hidden = true; $('docf').hidden = true; $('rLater').hidden = true;
   } else {
     $('rHead').textContent = r.pct === 100 ? 'Sanksi Anda bisa dihapus seluruhnya' : 'Sanksi Anda bisa dikurangi ' + r.pct + '%';
     big.textContent = r.pct + '%';
@@ -373,16 +376,25 @@ function result() {
     let must;
     const what = part ? 'bayar ' + t.bayar + '% dari sanksi, yaitu <b>' + PSA.rp0(Math.round(Sx * t.bayar) / 100) + '</b>,' :
       S.pasal === 'p7' ? 'laporkan SPT-nya' : S.pasal === 'p8' ? 'laporkan pembetulan SPT dan setor kurang bayarnya' : S.pasal === 'p9' ? 'laporkan SPT dan setor pajaknya' : 'lunasi ' + nya(pokokWord());
-    if (done) must = (SPTK.includes(S.pasal) ? PSA.cap1(sptWord()) + ' Anda dilaporkan ' : PSA.cap1(pokokWord()) + ' Anda dilunasi ') + PSA.tgl(r.ev) + ', jadi sudah masuk potongan ' + r.pct + '%.' + '<small>Tinggal ajukan permohonannya.</small>';
-    else must = 'Syaratnya: ' + what + ' paling lambat <b>' + deadline(t.to) + '</b>.' + (part ? '<small>' + (SPTK.includes(S.pasal) ? 'SPT dilaporkan sebelum 8 Oktober 2026, jadi skemanya' : S.pasal === 'p14_4' ? 'Untuk denda faktur pajak, skemanya' : PSA.cap1(pokokWord()) + ' sudah lunas sebelum 8 Oktober 2026, jadi skemanya') + ' bayar sebagian sanksi. Sisanya dihapus.</small>' : '');
+    const spt = SPTK.includes(S.pasal) && !part;
+    const evW = part ? 'tanggal bayar' : S.pasal === 'p7' ? 'tanggal lapor SPT' : spt ? 'tanggal lapor dan setor' : 'tanggal pelunasan';
+    const tag1 = part || !spt ? 'Bayar dulu' : S.pasal === 'p7' ? 'Lapor SPT dulu' : 'Lapor dan setor dulu';
+    $('rLadH').textContent = 'Potongan menurut ' + evW;
+    const nx = t && r.tiers[r.idx + 1];
+    if (done) must = '<span class="tag">Sudah terkunci</span><br>' + (spt ? PSA.cap1(sptWord()) + ' Anda dilaporkan ' : PSA.cap1(pokokWord()) + ' Anda dilunasi ') + PSA.tgl(r.ev) + ', jadi potongan ' + r.pct + '% sudah aman.';
+    else must = '<span class="tag">' + tag1 + '</span><br>' + PSA.cap1(what) + ' paling lambat <b>' + deadline(t.to) + '</b>.' +
+      '<small>' + PSA.cap1(evW) + ' inilah yang menentukan potongan Anda. ' + (nx ? 'Lewat dari tanggal itu, potongannya turun jadi ' + nx.pct + '%.' : 'Lewat dari tanggal itu, tidak ada potongan.') + '</small>' +
+      (part ? '<small>' + (SPTK.includes(S.pasal) ? 'SPT dilaporkan sebelum 8 Oktober 2026, jadi skemanya' : S.pasal === 'p14_4' ? 'Untuk denda faktur pajak, skemanya' : PSA.cap1(pokokWord()) + ' sudah lunas sebelum 8 Oktober 2026, jadi skemanya') + ' bayar sebagian sanksi. Sisanya dihapus.</small>' : '');
     if (r.blockers.length) must += '<small>' + r.blockers.map(esc).join(' ') + '</small>';
     $('rMust').innerHTML = must;
+    $('rLater').hidden = false;
+    $('rLater').innerHTML = '<span class="tag">Permohonan boleh menyusul</span><br>' + (done ? 'Permohonannya' : 'Setelah itu, permohonannya') + ' bisa diajukan kapan saja sampai <b>' + PSA.tgl(PSA.DEADLINE) + '</b>. Batas ini hanya untuk mengajukan, <b>bukan untuk ' + (spt ? 'melapor' : 'membayar') + '</b>.';
     $('rLadW').hidden = done;
     const todo = [];
-    if (!done) todo.push(part ? 'Bayar ' + PSA.rp0(Math.round(Sx * t.bayar) / 100) + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>.' :
-      SPTK.includes(S.pasal) ? PSA.cap1(what) + ' paling lambat ' + PSA.tglS(t.to) + '.' : 'Lunasi ' + pokokWord() + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>. Pembayaran dihitung ke pokok lebih dulu.');
+    if (!done) todo.push(part ? 'Bayar ' + PSA.rp0(Math.round(Sx * t.bayar) / 100) + ' paling lambat ' + PSA.tglS(t.to) + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>.' :
+      spt ? PSA.cap1(what) + ' paling lambat ' + PSA.tglS(t.to) + '.' : 'Lunasi ' + pokokWord() + ' paling lambat ' + PSA.tglS(t.to) + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>. Pembayaran dihitung ke pokok lebih dulu.');
     todo.push('Siapkan dua surat pernyataan bermeterai Rp10.000.<br><button type="button" id="mk">Buat suratnya otomatis</button>');
-    todo.push('Ajukan permohonan di Coretax: <i>Layanan WP → Buat Permohonan Layanan Administrasi → AS.26-03</i>, unggah kedua surat pernyataan, lalu tanda tangani. Bisa juga langsung ke KPP. Paling lambat ' + PSA.tgl(PSA.DEADLINE) + '.');
+    todo.push((done ? 'Ajukan' : 'Setelah langkah 1 selesai, ajukan') + ' permohonan di Coretax: <i>Layanan WP → Buat Permohonan Layanan Administrasi → AS.26-03</i>, unggah kedua surat pernyataan, lalu tanda tangani. Bisa juga langsung ke KPP. Tidak harus sekarang: batasnya ' + PSA.tgl(PSA.DEADLINE) + ', dan potongannya tetap mengikuti ' + (done ? evW + ' Anda.' : evW + ' di langkah 1.'));
     $('rTodo').innerHTML = todo.map(x => '<li>' + x + '</li>').join(''); $('rTodoW').hidden = false;
     $('mk').onclick = () => { $('docf').hidden = false; fillDoc(); $('docf').scrollIntoView({ behavior: 'smooth' }); };
   }

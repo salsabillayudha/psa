@@ -164,7 +164,7 @@ r += 1
 put('Hal yang sering terlewat', 12, True, RED)
 for s in ['Pokok pajak (atau utang pajak, jika SKP diajukan keberatan) harus sudah lunas sebelum permohonan diajukan. Pembayaran dihitung ke pokok lebih dulu.',
           'Hanya sanksi yang belum dibayar yang bisa dikurangi atau dihapus.',
-          'Permohonan paling lambat 1 Oktober 2028. Maksimal 2 kali per ketetapan; untuk denda PBB hanya 1 kali.',
+          'Persentase ditentukan oleh tanggal bayar (atau tanggal lapor SPT), bukan tanggal permohonan. Bayar dulu sebelum batasnya; permohonan boleh menyusul sampai 1 Oktober 2028. Maksimal 2 kali per ketetapan; denda PBB hanya 1 kali.',
           'Sanksi STP Pasal 25 ayat (9), Pasal 27 ayat (5d), dan Pasal 27 ayat (5f) UU KUP tidak bisa diajukan.',
           'Batas "1 bulan/2 bulan setelah terbit" dihitung sampai tanggal yang sama di bulan berikutnya. Untuk aman, bayar sebelum hari terakhir.']:
     c = pj.cell(row=r, column=2, value='•  ' + s); c.font = Font(name=F, size=10); c.alignment = Alignment(wrap_text=True, vertical='top')
