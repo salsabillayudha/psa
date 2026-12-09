@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek Potongan Sanksi Pajak</title>
+<meta name="claude:search" content="Alat tanya-jawab untuk Wajib Pajak mengecek berapa persen sanksi administratif pajak yang bisa dihapus atau dikurangi berdasarkan KEP-239/PJ/2026. Pengguna menjawab beberapa pertanyaan sederhana tentang surat STP atau SKP-nya, lalu melihat persentase potongan, syarat, dan batas tanggalnya, dan bisa langsung membuat surat permohonan serta surat pernyataan dalam format Word. Ada juga mode Excel untuk banyak ketetapan. Tampilan editorial putih dengan aksen merah.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient counter officer: one plain question at a time, no article numbers up front.
+   IDEA: the questions on a service-counter form, then a stamped answer slip.
+   PICTURE: the current question, large; at the end the answer slip with one big percentage and one deadline.
+   COLOUR and TYPE: white, ink, red for the live answer and progress, slate for later tiers; Source Serif 4 + Inter.
+   LAYOUT: one centred column, 680px, everything stacked; bulk Excel tucked at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eff2);--mute:light-dark(#56636c,#9db0bb);--red:light-dark(#e3120b,#ff5247);--slate:light-dark(#2e6f8e,#76b6d4);--pale:light-dark(#e3ecf0,#182a33);--hair:light-dark(#d3dce1,#2a3b44);--field:light-dark(#fff,#0c1418);--ok:light-dark(#1f7a4d,#5cc792)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.col{max-width:680px;margin:0 auto;padding:0 max(5vw,18px)}
+h1,h2,.serif{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+a{color:var(--slate)}.mute{color:var(--mute)}.small{font-size:14px}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:11px 22px;border-radius:3px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}button.link{background:none;border:0;color:var(--slate);padding:6px 0;min-height:40px;text-decoration:underline;font-weight:500}button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=text],input[type=date],select{width:100%;font:18px Inter,sans-serif;min-height:52px;padding:12px 14px;border:1.5px solid var(--hair);border-radius:3px;background:var(--field);color:var(--ink)}
+input:focus,select:focus{border-color:var(--ink);outline:none}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td,.stack td.num{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{padding-block:clamp(24px,4vw,44px) 18px;border-bottom:1px solid var(--ink)}
+.tab{display:inline-block;background:var(--red);color:#fff;font:600 13px Inter,sans-serif;padding:4px 9px;margin-bottom:14px}
+.top h1{font-size:clamp(30px,5.4vw,44px)}
+.lede{margin:10px 0 0;color:var(--mute);font-size:16px}
+</style>
+<header class="top"><div class="col">
+  <span class="tab">Program pengurangan sanksi · s.d. 30 Juni 2027</span>
+  <h1>Berapa sanksi pajak Anda yang bisa dihapus?</h1>
+  <p class="lede">Siapkan surat STP atau SKP Anda, lalu jawab beberapa pertanyaan singkat. Makin cepat syaratnya dipenuhi, makin besar potongannya.</p>
+</div></header>
+
+<style>
+.wiz{padding-block:28px 40px}
+.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin-bottom:22px}
+.bar{flex:1;height:4px;background:var(--hair)}.bar i{display:block;height:100%;background:var(--red);transition:width .25s}
+.q{font-size:clamp(26px,4.6vw,34px);margin-bottom:10px}.q:focus{outline:none}
+.hint{font-size:15px;color:var(--mute);margin:0 0 18px}
+.opts{display:grid;gap:10px;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--field);color:var(--ink);border:1.5px solid var(--hair);padding:14px 16px;min-height:56px;font-weight:600}
+.opt small{display:block;font-weight:400;font-size:14px;color:var(--mute);margin-top:2px}
+.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--red)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px}
+.err{color:var(--red);font-size:15px;margin:8px 0 0;min-height:1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:14px;background:var(--pale);padding:4px 9px;border-radius:3px}
+.rp{position:relative}.rp span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:18px}.rp input{padding-left:46px}
+</style>
+<main class="col wiz" id="wiz" aria-live="polite">
+  <div class="prog" id="prog"><span id="progT"></span><div class="bar"><i id="progB"></i></div></div>
+  <form id="stepF" novalidate></form>
+</main>
+
+<style>
+.res{padding-block:6px 40px}
+.kick{font-size:14px;font-weight:600;color:var(--mute);border-top:6px solid var(--ink);padding-top:12px}
+.head{font-size:clamp(28px,5vw,38px);margin:8px 0 2px}
+.big{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(96px,24vw,156px);line-height:.9;letter-spacing:-.02em;color:var(--red);margin:6px 0 8px}
+.big.zero{color:var(--mute)}
+.sum{font-size:18px;margin:0 0 18px}.sum b{white-space:nowrap}
+.must{border-left:5px solid var(--red);background:var(--pale);padding:14px 18px;font-size:19px;line-height:1.45;margin-bottom:24px}
+.must small{display:block;font-size:15px;color:var(--mute);margin-top:6px}
+.res h2{font-size:23px;margin:26px 0 10px}
+.ladder{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.ladder li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);font-size:16px}
+.ladder b{font-family:"Source Serif 4",Georgia,serif;font-size:24px;text-align:right}
+.ladder li.on b,.ladder li.on span{color:var(--red)}.ladder li.on span::after{content:" ← Anda di sini";font-weight:600;font-size:14px}
+.ladder li.off{color:var(--mute)}
+.todo{counter-reset:t;list-style:none;margin:0;padding:0}
+.todo li{counter-increment:t;position:relative;padding:0 0 16px 44px;font-size:16px}
+.todo li::before{content:counter(t);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;display:grid;place-items:center}
+.todo li button{margin-top:8px}
+.also{font-size:15px;color:var(--mute);padding-left:20px;margin:0}.also li{margin-bottom:4px}
+.again{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+details.more{margin-top:22px;font-size:14px;color:var(--mute)}details.more summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+</style>
+<section class="col res" id="res" hidden aria-live="polite">
+  <div class="kick">Hasil perkiraan</div>
+  <h2 class="head" id="rHead"></h2>
+  <div class="big" id="rBig"></div>
+  <p class="sum" id="rSum"></p>
+  <div class="must" id="rMust"></div>
+  <div id="rLadW"><h2>Kalau terlambat</h2><ul class="ladder" id="rLad"></ul></div>
+  <div id="rTodoW"><h2>Langkah berikutnya</h2><ol class="todo" id="rTodo"></ol></div>
+  <h2>Pastikan juga</h2>
+  <ul class="also">
+    <li>Anda tidak sedang mengajukan gugatan atau upaya hukum lain atas surat ini (atau sudah dicabut).</li>
+    <li>Yang dikurangi hanya sanksi yang belum dibayar.</li>
+    <li>Permohonan paling banyak 2 kali per surat (denda PBB 1 kali), paling lambat 1 Oktober 2028.</li>
+  </ul>
+  <details class="more"><summary>Dasar hukum dan catatan</summary><div id="rMore"></div></details>
+  <div class="again"><button type="button" class="ghost" id="edit">Ubah jawaban</button><button type="button" class="ghost" id="newC">Cek surat lain</button></div>
+</section>
+
+<style>
+.docf{background:var(--pale);padding-block:30px 36px}
+.docf h2{font-size:clamp(24px,4vw,30px);margin-bottom:6px}
+.fld{margin-bottom:14px}.fld label{display:block;font-weight:600;font-size:15px;margin-bottom:5px}.fld .h{font-size:13px;color:var(--mute);margin-top:4px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.seg button{background:var(--field);color:var(--ink);border-color:var(--hair);font-weight:600}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dl{display:grid;gap:8px;margin-top:8px}.dl button{width:100%;justify-content:flex-start;text-align:left}
+.dl .main{background:var(--red);border-color:var(--red);color:#fff}
+.ok{color:var(--ok);font-weight:600}
+</style>
+<section class="docf" id="docf" hidden><div class="col">
+  <h2>Buat suratnya otomatis</h2>
+  <p class="hint">Isi data penandatangan. Hasilnya surat permohonan dan dua surat pernyataan (format Word), tinggal dicetak dan ditandatangani. Kedua surat pernyataan ditandatangani di atas meterai Rp10.000.</p>
+  <form id="docForm" novalidate>
+    <div class="fld"><label>Yang menandatangani</label>
+      <div class="seg" id="selakuSeg" role="radiogroup"><button type="button" data-v="Wajib Pajak">Saya sendiri</button><button type="button" data-v="Wakil">Pengurus perusahaan</button><button type="button" data-v="Kuasa">Kuasa</button></div></div>
+    <div class="g2">
+      <div class="fld"><label for="d_nama">Nama lengkap</label><input type="text" id="d_nama" autocomplete="name"></div>
+      <div class="fld"><label for="d_npwp">NPWP/NIK</label><input type="text" id="d_npwp" inputmode="numeric"></div>
+    </div>
+    <div class="fld" id="w_jab" hidden><label for="d_jabatan">Jabatan</label><input type="text" id="d_jabatan" placeholder="mis. Direktur"></div>
+    <div class="fld"><label for="d_alamat">Alamat</label><input type="text" id="d_alamat" autocomplete="street-address"></div>
+    <div class="g2">
+      <div class="fld"><label for="d_telp">Nomor HP/telepon</label><input type="text" id="d_telp" inputmode="tel" autocomplete="tel"></div>
+      <div class="fld"><label for="d_tempat">Kota tempat tanda tangan</label><input type="text" id="d_tempat" placeholder="Jakarta"></div>
+    </div>
+    <div id="w_wp" hidden>
+      <div class="g2">
+        <div class="fld"><label for="d_wpNama">Nama Wajib Pajak/perusahaan</label><input type="text" id="d_wpNama"></div>
+        <div class="fld"><label for="d_wpNpwp">NPWP Wajib Pajak</label><input type="text" id="d_wpNpwp" inputmode="numeric"></div>
+      </div>
+      <div class="fld"><label for="d_wpAlamat">Alamat Wajib Pajak</label><input type="text" id="d_wpAlamat"></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label for="d_kpp">KPP tempat terdaftar</label><input type="text" id="d_kpp" placeholder="Pratama Jakarta …"></div>
+      <div class="fld"><label for="d_masa">Masa/Tahun pajak di surat</label><input type="text" id="d_masa" placeholder="Masa Pajak Agustus 2026"></div>
+    </div>
+    <div class="g2">
+      <div class="fld" id="w_nomor"><label for="d_nomor">Nomor SKP/STP</label><input type="text" id="d_nomor" inputmode="numeric"></div>
+      <div class="fld"><label for="d_jp">Jenis pajak</label><input type="text" id="d_jp" placeholder="mis. PPN, PPh Badan"></div>
+    </div>
+    <div id="w_pbb" hidden class="g2">
+      <div class="fld"><label for="d_nop">NOP</label><input type="text" id="d_nop"></div>
+      <div class="fld"><label for="d_nopAlamat">Alamat objek pajak</label><input type="text" id="d_nopAlamat"></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label for="d_tglBayar" id="l_tglBayar">Tanggal bayar</label><input type="date" id="d_tglBayar"><div class="h">Dipakai di alasan permohonan. Ajukan setelah pembayaran ini selesai.</div></div>
+      <div class="fld"><label for="d_tglSurat">Tanggal surat</label><input type="date" id="d_tglSurat"></div>
+    </div>
+    <div class="fld"><label for="d_gug">Gugatan atau upaya hukum atas surat ini</label><select id="d_gug"><option value="tidak">Tidak pernah mengajukan</option><option value="dicabut">Pernah, sudah dicabut</option></select></div>
+    <p class="err" id="docErr"></p>
+    <div class="dl" id="dlBox">
+      <button type="submit" class="main" data-f="all">Unduh ketiga surat (.zip)</button>
+      <button type="button" class="ghost" data-f="0">Surat permohonan (.docx)</button>
+      <button type="button" class="ghost" data-f="1">Surat pernyataan tidak menggugat (.docx)</button>
+      <button type="button" class="ghost" data-f="2">Surat pernyataan kekhilafan (.docx)</button>
+    </div>
+    <p class="small mute" style="margin-top:12px">Di Coretax, surat permohonan dibuat oleh sistem. Yang diunggah di menu Dokumen adalah kedua surat pernyataan. File surat permohonan dipakai jika mengajukan langsung ke KPP.</p>
+  </form>
+</div></section>
+
+<style>
+.bulk{border-top:1px solid var(--ink);padding-block:26px 10px}
+.bulk summary{cursor:pointer;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:22px;min-height:44px;line-height:1.25}
+.bulk summary small{display:block;font:400 14px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.steps{display:grid;gap:18px;margin:16px 0 20px}.step{border-top:2px solid var(--ink);padding-top:10px}.step b.n{font-family:"Source Serif 4",Georgia,serif;font-size:26px;color:var(--red);margin-right:8px}
+.drop{display:flex;flex-direction:column;gap:6px;border:2px dashed var(--mute);padding:16px;cursor:pointer;margin-top:8px}.drop.over{border-color:var(--red)}.drop input{max-width:100%;font-size:14px}
+.rows{width:100%;border-collapse:collapse;font-size:14px}.rows th,.rows td{padding:8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}.rows th{font-size:13px;color:var(--mute);font-weight:500}
+.rows td.num{text-align:right;white-space:nowrap}.rows .e{color:var(--red);font-size:13px}.rows .w{color:var(--mute);font-size:13px}.rows button{min-height:38px;padding:6px 12px;font-size:13px}
+.msg{font-size:14px;margin:8px 0 0}.msg.err{color:var(--red)}
+</style>
+<section class="col bulk" id="dokumen"><details id="bulkD">
+  <summary>Banyak SKP/STP sekaligus? Pakai Excel <small>untuk konsultan atau bagian pajak perusahaan</small></summary>
+  <div class="steps">
+    <div class="step"><b class="n">1</b><b>Unduh template</b><p class="small mute">Satu baris untuk satu SKP/STP. Ada sheet petunjuk dan baris contoh.</p><button type="button" id="dlTpl">Unduh template .xlsx</button></div>
+    <div class="step"><b class="n">2</b><b>Unggah yang sudah diisi</b><label class="drop" id="drop"><span class="small">Pilih atau seret file .xlsx ke sini</span><input type="file" id="file" accept=".xlsx,.xls"></label><p class="msg" id="msg"></p></div>
+  </div>
+  <div id="out" hidden>
+    <p><b id="sumTxt"></b></p><button type="button" id="dlAll">Unduh semua dokumen (.zip)</button>
+    <div class="scroll" style="margin-top:14px"><table class="rows stack" id="rowsT"><thead><tr><th>Baris</th><th>Wajib Pajak</th><th>Ketetapan</th><th>Sanksi</th><th>Potongan</th><th>Status</th><th>Unduh</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</details></section>
+
+<style>.foot{font-size:13px;color:var(--mute);padding-block:24px 40px}.foot p{margin:0 0 8px}</style>
+<footer class="col foot">
+  <p>Dasar: PMK 118 Tahun 2024 s.t.d.d. PMK 71 Tahun 2026 dan KEP-239/PJ/2026. Ini perkiraan; besaran final ditetapkan dalam surat keputusan Direktur Jenderal Pajak. Batas "1 bulan" dihitung sampai tanggal yang sama di bulan berikutnya, jadi amannya bayar sebelum hari terakhir.</p>
+  <p>Jawaban dan file yang diunggah hanya diproses di perangkat Anda.</p>
+</footer>
+
+<script type="text/plain" id="tpl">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</script>
+<script>
+/* PSA engine — KEP-239/PJ/2026 jo. PMK 118/2024 s.t.d.d. PMK 71/2026 */
+var PSA = (function () {
+  const P0 = '2026-10-08', DEC = '2026-12-31', END = '2027-06-30', PPS_END = '2027-12-31', DEADLINE = '2028-10-01';
+  const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+  // Kode ketetapan (BBB pada AAAAA/BBB/CC/DDD/EE). Digit 1 = jenis surat, digit 2-3 = jenis pajak.
+  // Pemetaan best-effort; selalu ditampilkan sebagai "terdeteksi" dan bisa diubah pengguna.
+  const SURAT = { '1': 'STP', '2': 'SKPKB', '3': 'SKPKBT', '4': 'SKPLB', '5': 'SKPN' };
+  const PAJAK = { '01': 'PPh Pasal 21', '02': 'PPh Pasal 22', '03': 'PPh Pasal 22 Impor', '04': 'PPh Pasal 23',
+    '05': 'PPh Orang Pribadi', '06': 'PPh Badan', '07': 'PPN', '08': 'PPnBM' };
+
+  const JENIS = {
+    STP: 'Surat Tagihan Pajak', SKPKB: 'Surat Ketetapan Pajak Kurang Bayar',
+    SKPKBT: 'Surat Ketetapan Pajak Kurang Bayar Tambahan', SKP_PBB: 'Surat Ketetapan Pajak Pajak Bumi dan Bangunan',
+    STP_PBB: 'Surat Tagihan Pajak Pajak Bumi dan Bangunan'
+  };
+  const JENIS_SHORT = { STP: 'STP', SKPKB: 'SKPKB', SKPKBT: 'SKPKBT', SKP_PBB: 'SKP PBB', STP_PBB: 'STP PBB' };
+
+  const PASAL = {
+    p7:   { j: ['STP'], s: 'Pasal 7 ayat (1) UU KUP', d: 'Denda terlambat/tidak lapor SPT', u: 'Keterlambatan penyampaian Surat Pemberitahuan' },
+    p8:   { j: ['STP'], s: 'Pasal 8 ayat (2)/(2a) UU KUP', d: 'Bunga pembetulan SPT yang kurang bayar', u: 'Pembetulan Surat Pemberitahuan yang menyebabkan pajak kurang dibayar' },
+    p9:   { j: ['STP'], s: 'Pasal 9 ayat (2a)/(2b) UU KUP', d: 'Bunga terlambat bayar/setor pajak SPT', u: 'Keterlambatan pembayaran atau penyetoran pajak' },
+    p14_3:{ j: ['STP'], s: 'Pasal 14 ayat (3) UU KUP', d: 'Bunga atas pajak tidak/kurang dibayar (mis. PPh Pasal 25)', u: 'Tidak atau kurang dibayarnya pajak' },
+    p14_4:{ j: ['STP'], s: 'Pasal 14 ayat (4) UU KUP', d: 'Denda faktur pajak (tidak/terlambat/tidak lengkap)', u: 'Tidak dibuat, terlambat dibuat, atau tidak lengkapnya pengisian Faktur Pajak' },
+    p19_1:{ j: ['STP'], s: 'Pasal 19 ayat (1) UU KUP', d: 'Bunga terlambat lunasi SKPKB/SKPKBT/keputusan', u: 'Keterlambatan pelunasan ketetapan pajak' },
+    p19_2:{ j: ['STP'], s: 'Pasal 19 ayat (2) UU KUP', d: 'Bunga angsuran/penundaan pembayaran', u: 'Pengangsuran atau penundaan pembayaran pajak' },
+    p19_3:{ j: ['STP'], s: 'Pasal 19 ayat (3) UU KUP', d: 'Bunga penundaan penyampaian SPT Tahunan (KB)', u: 'Kekurangan pembayaran pajak akibat penundaan penyampaian SPT Tahunan' },
+    p13_2:{ j: ['SKPKB'], s: 'Pasal 13 ayat (2) UU KUP', d: 'Bunga dalam SKPKB', u: 'Kekurangan pembayaran pajak' },
+    p13_3:{ j: ['SKPKB'], s: 'Pasal 13 ayat (3) UU KUP', d: 'Kenaikan dalam SKPKB', u: 'Kekurangan pembayaran pajak' },
+    p15_2:{ j: ['SKPKBT'], s: 'Pasal 15 ayat (2) UU KUP', d: 'Kenaikan dalam SKPKBT', u: 'Kekurangan pembayaran pajak' },
+    p17c: { j: ['SKPKB'], s: 'Pasal 17C ayat (5) UU KUP', d: 'Kenaikan 100% setelah restitusi dipercepat (kriteria tertentu)', u: 'Kekurangan pembayaran pajak setelah pengembalian pendahuluan' },
+    p17d: { j: ['SKPKB'], s: 'Pasal 17D ayat (5) UU KUP', d: 'Kenaikan 100% setelah restitusi dipercepat (persyaratan tertentu)', u: 'Kekurangan pembayaran pajak setelah pengembalian pendahuluan' },
+    pbb10:{ j: ['SKP_PBB'], s: 'Pasal 10 ayat (3)/(4) UU PBB', d: 'Denda 25% dalam SKP PBB', u: 'Kekurangan pembayaran Pajak Bumi dan Bangunan' },
+    pbb11:{ j: ['STP_PBB'], s: 'Pasal 11 ayat (3) UU PBB', d: 'Denda 2% per bulan PBB terlambat dibayar', u: 'Keterlambatan pembayaran Pajak Bumi dan Bangunan' },
+    excl: { j: ['STP'], s: 'Pasal 25 ayat (9) / 27 ayat (5d) / 27 ayat (5f) UU KUP', d: 'Sanksi keberatan/banding ditolak', u: '' },
+    other:{ j: ['STP','SKPKB','SKPKBT','SKP_PBB','STP_PBB'], s: 'Sanksi lain', d: 'Tidak ada di daftar', u: '' }
+  };
+  const PLAIN = {
+    p7: 'Telat atau tidak lapor SPT', p8: 'Membetulkan SPT sehingga kurang bayar', p9: 'Telat bayar atau setor pajak',
+    p14_3: 'Pajak tidak atau kurang dibayar (mis. angsuran PPh 25)', p14_4: 'Faktur pajak tidak dibuat, telat, atau tidak lengkap',
+    p19_1: 'Telat melunasi SKPKB/SKPKBT atau tagihan sebelumnya', p19_2: 'Mengangsur atau menunda pembayaran pajak', p19_3: 'Menunda lapor SPT Tahunan',
+    p13_2: 'Bunga atas kurang bayar hasil pemeriksaan', p13_3: 'Kenaikan atas kurang bayar hasil pemeriksaan', p15_2: 'Kenaikan atas kurang bayar tambahan',
+    p17c: 'Kenaikan setelah restitusi dipercepat (WP kriteria tertentu)', p17d: 'Kenaikan setelah restitusi dipercepat (WP persyaratan tertentu)',
+    pbb10: 'Denda dalam SKP PBB', pbb11: 'Denda PBB terlambat dibayar', excl: 'Sanksi karena keberatan atau banding ditolak', other: 'Tidak ada di daftar ini'
+  };
+  for (const k in PLAIN) PASAL[k].t = PLAIN[k];
+  const SKP_PASAL = ['p13_2','p13_3','p15_2','p17c','p17d','pbb10'];
+  const P19 = ['p19_1','p19_2','p19_3','pbb11'];
+
+  // ---- dates (YYYY-MM-DD strings, no timezone) ----
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = (y, m, d) => y + '-' + pad(m) + '-' + pad(d);
+  const parts = s => s.split('-').map(Number);
+  const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  function addMonths(s, n) {
+    let [y, m, d] = parts(s);
+    const last = d === dim(y, m);
+    m += n; while (m > 12) { m -= 12; y++; }
+    const L = dim(y, m);
+    return ymd(y, m, last ? L : Math.min(d, L));
+  }
+  function addDays(s, n) { const [y, m, d] = parts(s); const t = new Date(Date.UTC(y, m - 1, d + n)); return ymd(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
+  const max = (a, b) => a > b ? a : b, min = (a, b) => a < b ? a : b;
+  function tgl(s) { if (!s) return '…'; const [y, m, d] = parts(s); return d + ' ' + BLN[m - 1] + ' ' + y; }
+  const BLS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  function tglS(s) { if (!s) return '…'; const [y, m, d] = parts(s); return d + ' ' + BLS[m - 1] + ' ' + y; }
+  function hari(s) { const [y, m, d] = parts(s); return HARI[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; }
+  function validDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && parts(s)[1] >= 1 && parts(s)[1] <= 12; }
+
+  function rp(n) {
+    if (n == null || isNaN(n)) return 'Rp…';
+    const neg = n < 0; n = Math.abs(Math.round(n * 100) / 100);
+    const [i, f] = n.toFixed(2).split('.');
+    return (neg ? '-' : '') + 'Rp' + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + f;
+  }
+  function rp0(n) { return rp(n).replace(/,00$/, ''); }
+
+  // ---- nomor ketetapan ----
+  function parseNomor(raw) {
+    const s = String(raw || '').trim().replace(/\s+/g, '');
+    const m = s.match(/^(\d{5})\/(\d{3})\/(\d{2})\/(\d{3})\/(\d{2})$/);
+    if (!m) return { ok: false, raw: s };
+    const [, urut, kode, cc, kpp, ee] = m;
+    let jenis = SURAT[kode[0]] || null, pajakKode = kode.slice(1);
+    if (kode[0] === '6') { // kode KPBPB (SE-18/PJ/2022), mis. 677 STP PPN, 617 SKPKB PPN
+      jenis = { '7': 'STP', '0': 'STP', '1': 'SKPKB', '2': 'SKPKBT', '3': 'SKPLB', '6': 'SKPN', '4': 'SKPN' }[kode[1]] || null;
+      pajakKode = kode[2] === '7' ? '07' : kode[2] === '8' ? '08' : '';
+    }
+    return { ok: true, raw: s, urut, kode, kpp, jenis, jenisPajak: PAJAK[pajakKode] || null,
+      tahunPajak: 2000 + Number(cc), tahunTerbit: 2000 + Number(ee) };
+  }
+
+  // ---- tier builders ----
+  const T = (pct, from, to, extra) => Object.assign({ pct, from, to }, extra || {});
+  function cal() { return [T(100, P0, DEC), T(50, '2027-01-01', '2027-03-31'), T(25, '2027-04-01', END)]; }
+  function mon(d, decRule, cap) {
+    let e1 = addMonths(d, 1); if (decRule && d <= DEC) e1 = max(e1, DEC);
+    const e2 = max(addMonths(d, 2), e1), out = [T(100, d, min(e1, cap))];
+    if (e2 > e1 && e1 < cap) out.push(T(50, addDays(e1, 1), min(e2, cap)));
+    if (e2 < cap) out.push(T(25, addDays(e2, 1), cap));
+    return out;
+  }
+  function partNew(d) {
+    let e1 = addMonths(d, 1); if (d <= DEC) e1 = max(e1, DEC); e1 = min(e1, END);
+    const out = [T(90, d, e1, { bayar: 10 })];
+    if (e1 < END) out.push(T(75, addDays(e1, 1), END, { bayar: 25 }));
+    return out;
+  }
+  function partOld() { return [T(90, P0, DEC, { bayar: 10 }), T(75, '2027-01-01', END, { bayar: 25 })]; }
+
+  function compute(inp) {
+    const r = { status: 'ok', pct: 0, tiers: [], notes: [], blockers: [], need: [] };
+    const p = PASAL[inp.pasal], jenis = inp.jenis, d = inp.tglTerbit;
+    const keb = inp.keberatan || 'tidak', kebAktif = keb === 'diajukan';
+    const isPBB = jenis === 'SKP_PBB' || jenis === 'STP_PBB';
+    if (!p || !jenis) { r.status = 'need'; r.need.push('jenis', 'pasal'); return r; }
+    if (!validDate(d)) { r.status = 'need'; r.need.push('tglTerbit'); return r; }
+    r.permohonan = isPBB ? 'pengurangan denda administratif Pajak Bumi dan Bangunan' : 'pengurangan atau penghapusan sanksi administratif';
+
+    // persyaratan umum
+    if (inp.pasal === 'excl') { r.status = 'no'; r.reason = 'Sanksi dalam STP berdasarkan Pasal 25 ayat (9), Pasal 27 ayat (5d), dan Pasal 27 ayat (5f) UU KUP tidak dapat diajukan pengurangan atau penghapusan (Pasal 21A huruf b PMK 118/2024 s.t.d.d. PMK 71/2026).'; return r; }
+    if (inp.pasal === 'other') { r.status = 'no'; r.reason = 'Jenis sanksi ini tidak tercantum dalam tabel KEP-239/PJ/2026. Masih dapat diajukan permohonan reguler Pasal 36 ayat (1) huruf a UU KUP, tanpa besaran pasti.'; return r; }
+    if (inp.gugatan === 'ada') r.blockers.push('Masih ada gugatan dan/atau upaya hukum lain yang berjalan. Cabut dulu, lalu lampirkan surat permohonan pencabutannya.');
+    const maxAju = isPBB ? 1 : 2;
+    if ((inp.sebelumnya || 0) >= maxAju) r.blockers.push(isPBB ? 'Permohonan pengurangan denda PBB hanya bisa diajukan 1 kali (Pasal 24 ayat (2)).' : 'Permohonan sudah diajukan 2 kali; batas maksimal 2 kali (Pasal 24 ayat (1)).');
+    if (SKP_PASAL.includes(inp.pasal) && kebAktif) { r.status = 'no'; r.reason = 'SKP yang diajukan keberatan (dan tidak dicabut) tidak bisa dimohonkan pengurangan sanksinya (Pasal 23 ayat (2)). Sanksi Pasal 19 ayat (1) atas keterlambatan pelunasannya masih bisa, lewat STP-nya.'; return r; }
+    if (inp.pasal === 'pbb11' && kebAktif) { r.status = 'no'; r.reason = 'STP PBB yang terbit berdasarkan keputusan keberatan atas SKP PBB tidak dapat dimohonkan pengurangan denda (contoh kasus 3.b KEP-239).'; return r; }
+    if (inp.sebelumnya === 1 && !isPBB) r.notes.push('Permohonan kedua wajib diajukan paling lama 3 bulan sejak SK atas permohonan pertama dikirim (Pasal 24 ayat (3)).');
+
+    const ppsOk = inp.pps && (inp.pasal === 'p13_2' || inp.pasal === 'p15_2') && d >= P0;
+    const cap = ppsOk ? PPS_END : END;
+    if (d > cap) { r.status = 'no'; r.reason = 'Ketetapan terbit setelah ' + tgl(cap) + ', di luar periode kebijakan KEP-239/PJ/2026.'; return r; }
+
+    const old = d < P0, u = inp.tglUtama, s = inp.tglSebagian;
+    const utang = P19.includes(inp.pasal) && kebAktif;
+    const objPokok = utang ? 'utang pajak (pokok + sanksi sesuai keputusan keberatan)' : (isPBB ? 'pokok PBB' : 'pokok pajak');
+    let track, ev;
+
+    if (['p7', 'p8', 'p9'].includes(inp.pasal)) {
+      const spt = inp.pasal === 'p8' ? 'pembetulan SPT' : 'SPT';
+      if (!validDate(u)) { r.status = 'need'; r.need.push('tglUtama'); r.uLabel = 'Tanggal ' + spt + ' disampaikan'; return r; }
+      r.uLabel = 'Tanggal ' + spt + ' disampaikan';
+      if (u >= P0) {
+        track = 'CAL'; ev = u;
+        r.tiers = cal().map(t => Object.assign(t, { act: (inp.pasal === 'p7' ? 'Sampaikan SPT' : inp.pasal === 'p8' ? 'Sampaikan pembetulan SPT dan setor kurang bayarnya' : 'Sampaikan SPT dan setor pajaknya') }));
+        r.dasar = 'Diktum KESATU huruf ' + { p7: 'a', p8: 'b', p9: 'c' }[inp.pasal] + ', Lampiran huruf A';
+        r.notes.push('Berlaku untuk SPT Tahunan PPh s.d. Tahun Pajak 2025 dan/atau SPT Masa s.d. Masa Pajak September 2026 dengan status kurang bayar.');
+        if (inp.pasal === 'p7' && inp.statusSPT && inp.statusSPT !== 'KB') { r.status = 'no'; r.reason = 'Untuk denda Pasal 7 ayat (1) atas SPT yang disampaikan mulai 8 Oktober 2026, kebijakan hanya berlaku bagi SPT berstatus kurang bayar.'; return r; }
+        if (inp.pasal === 'p7' && !inp.statusSPT) r.notes.push('Pastikan SPT-nya berstatus kurang bayar.');
+        r.notes.push('WP yang baru terdaftar/dikukuhkan PKP dalam periode program dihitung dengan cara yang sama (Lampiran huruf D).');
+      } else {
+        track = old ? 'PART_OLD' : 'PART_NEW';
+        r.tiers = (old ? partOld() : partNew(d));
+        r.dasar = old ? 'Diktum KESATU huruf e, Lampiran huruf C' : 'Diktum KESATU huruf f, Lampiran huruf A';
+      }
+    } else if (inp.pasal === 'p14_3') {
+      if (old) { r.status = 'no'; r.reason = 'STP Pasal 14 ayat (3) yang terbit sebelum 8 Oktober 2026 tidak tercantum dalam tabel KEP-239/PJ/2026. Masih dapat diajukan permohonan reguler, tanpa besaran pasti.'; return r; }
+      r.uLabel = 'Tanggal pelunasan pokok pajak';
+      if (!validDate(u)) { r.status = 'need'; r.need.push('tglUtama'); return r; }
+      track = 'MON'; ev = u; r.tiers = mon(d, false, END).map(t => Object.assign(t, { act: 'Lunasi pokok pajak' }));
+      r.dasar = 'Diktum KESATU huruf f, Lampiran huruf A';
+    } else if (inp.pasal === 'p14_4') {
+      track = old ? 'PART_OLD' : 'PART_NEW'; r.tiers = old ? partOld() : partNew(d);
+      r.dasar = old ? 'Diktum KESATU huruf e, Lampiran huruf C' : 'Diktum KESATU huruf d/f, Lampiran huruf A dan B';
+    } else if (P19.includes(inp.pasal)) {
+      r.uLabel = utang ? 'Tanggal pelunasan utang pajak' : 'Tanggal pelunasan ' + objPokok;
+      if (!validDate(u)) { r.status = 'need'; r.need.push('tglUtama'); return r; }
+      if (u >= P0) {
+        track = 'CAL'; ev = u;
+        r.tiers = cal().map(t => Object.assign(t, { act: 'Lunasi ' + objPokok }));
+        r.dasar = old ? 'Diktum KESATU huruf e, Lampiran huruf C' : 'Diktum KESATU huruf f, Lampiran huruf A dan C';
+        if (old && !utang && (inp.pasal === 'p19_2' || inp.pasal === 'p19_3')) r.notes.push('Untuk STP Pasal 19 ayat (2)/(3) terbit sebelum 8 Okt 2026 tanpa keberatan, tabel KEP hanya menyebut Pasal 19 ayat (1); slide sosialisasi DJP memasukkannya. Konfirmasi ke KPP.');
+      } else {
+        track = old ? 'PART_OLD' : 'PART_NEW'; r.tiers = old ? partOld() : partNew(d);
+        r.dasar = old ? 'Diktum KESATU huruf e, Lampiran huruf C' : 'Diktum KESATU huruf f, Lampiran huruf C';
+      }
+    } else if (SKP_PASAL.includes(inp.pasal)) {
+      r.uLabel = 'Tanggal pelunasan ' + objPokok;
+      if (!validDate(u)) { r.status = 'need'; r.need.push('tglUtama'); return r; }
+      if (ppsOk) {
+        track = 'MON'; ev = u; r.tiers = mon(d, false, PPS_END).map(t => Object.assign(t, { act: 'Lunasi pokok pajak' }));
+        r.dasar = 'Diktum KESATU huruf g, Lampiran huruf D';
+      } else if (!old) {
+        if (u < P0) { r.status = 'no'; r.reason = 'Tanggal pelunasan sebelum ketetapan terbit. Cek lagi tanggalnya.'; return r; }
+        track = 'MON'; ev = u; r.tiers = mon(d, true, END).map(t => Object.assign(t, { act: 'Lunasi ' + objPokok }));
+        r.dasar = 'Diktum KESATU huruf d, Lampiran huruf B';
+      } else if (u >= P0) {
+        track = 'CAL'; ev = u; r.tiers = cal().map(t => Object.assign(t, { act: 'Lunasi ' + objPokok }));
+        r.dasar = 'Diktum KESATU huruf e, Lampiran huruf C';
+      } else {
+        track = 'PART_OLD'; r.tiers = partOld();
+        r.dasar = 'Diktum KESATU huruf e, Lampiran huruf C';
+      }
+    }
+
+    if (track === 'PART_OLD' || track === 'PART_NEW') {
+      r.tiers.forEach(t => t.act = 'Bayar ' + t.bayar + '% dari sanksi');
+      r.sLabel = 'Tanggal bayar sebagian sanksi';
+      if (['p7','p8','p9'].includes(inp.pasal)) r.notes.push('SPT/pembetulan disampaikan sebelum 8 Oktober 2026, jadi skemanya bayar sebagian sanksi.');
+      else if (inp.pasal !== 'p14_4') r.notes.push(cap1(objPokok) + ' sudah lunas sebelum 8 Oktober 2026, jadi skemanya bayar sebagian sanksi.');
+      if (!validDate(s)) { r.status = 'need'; r.need.push('tglSebagian'); r.track = track; return r; }
+      ev = s;
+    }
+    r.track = track; r.ev = ev;
+    if (ev && d > ev && track !== 'CAL' && track !== 'PART_OLD') r.notes.push('Tanggal pembayaran lebih awal dari tanggal terbit ketetapan; cek lagi.');
+    const idx = r.tiers.findIndex(t => ev >= t.from && ev <= t.to);
+    r.idx = idx;
+    if (idx < 0) {
+      r.pct = 0;
+      r.status = ev > r.tiers[r.tiers.length - 1].to ? 'late' : 'early';
+      r.reason = r.status === 'late' ? 'Tanggal itu sudah lewat batas akhir program (' + tgl(r.tiers[r.tiers.length - 1].to) + ').' : 'Tanggal itu sebelum periode program dimulai (' + tgl(r.tiers[0].from) + ').';
+    } else r.pct = r.tiers[idx].pct;
+    if (r.blockers.length && r.status === 'ok') r.status = 'blocked';
+
+    // uang
+    const S = Number(inp.sanksi) || 0;
+    r.sanksi = S;
+    r.kurang = Math.round(S * r.pct) / 100;
+    r.bayarSebagian = r.tiers[idx] && r.tiers[idx].bayar ? Math.round(S * r.tiers[idx].bayar) / 100 : 0;
+    r.menurutWP = S - r.kurang; // jumlah sanksi menurut WP (isian 26)
+    r.jenisAju = isPBB ? 'pengurangan denda administratif Pajak Bumi dan Bangunan' : (r.pct === 100 ? 'penghapusan sanksi administratif' : 'pengurangan sanksi administratif');
+    r.objPokok = objPokok;
+    r.deadlineAju = DEADLINE;
+    return r;
+  }
+  function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  return { compute, parseNomor, addMonths, addDays, tgl, tglS, hari, SKP_PASAL, P19, END, rp, rp0, PASAL, JENIS, JENIS_SHORT, PAJAK, BLN, validDate, P0, DEADLINE, cap1 };
+})();
+if (typeof module !== 'undefined') module.exports = PSA;
+
+</script>
+<script>
+/* Excel -> rows -> docx (Surat Permohonan, Pernyataan Tidak Gugatan, Pernyataan Kekhilafan) */
+var DocGen = (function () {
+  const D = () => (typeof docx !== 'undefined' ? docx : require('docx'));
+
+  // ---------- kolom template ----------
+  const COLS = [
+    ['no', 'No'],
+    ['nama', 'Nama Penandatangan'], ['npwp', 'NPWP/NIK Penandatangan'], ['jabatan', 'Jabatan (Wakil/Kuasa)'],
+    ['alamat', 'Alamat Penandatangan'], ['telp', 'Nomor Telepon'], ['selaku', 'Bertindak Selaku'],
+    ['wpNama', 'Nama Wajib Pajak'], ['wpNpwp', 'NPWP Wajib Pajak'], ['wpAlamat', 'Alamat Wajib Pajak'],
+    ['noSurat', 'Nomor Surat Permohonan'], ['tempat', 'Tempat Surat'], ['tglSurat', 'Tanggal Surat'],
+    ['kpp', 'Nama KPP'], ['kppAlamat', 'Alamat KPP'],
+    ['jenis', 'Jenis Ketetapan'], ['nomor', 'Nomor SKP/STP'], ['tglTerbit', 'Tanggal SKP/STP'],
+    ['jenisPajak', 'Jenis Pajak'], ['masa', 'Masa/Tahun Pajak'], ['pasal', 'Sanksi Karena'],
+    ['sanksi', 'Sanksi Belum Dibayar (Rp)'], ['pokok', 'Pokok Pajak/PBB Terutang (Rp)'],
+    ['tglUtama', 'Tgl Lapor SPT / Lunas Pokok'], ['tglSebagian', 'Tgl Bayar 10%/25% Sanksi'],
+    ['statusSPT', 'Status SPT'], ['keberatan', 'Status Keberatan'], ['pps', 'Terkait PPS'],
+    ['gugatan', 'Upaya Hukum'], ['pctManual', 'Persentase Diajukan (%)'],
+    ['nop', 'NOP'], ['nopAlamat', 'Alamat Objek Pajak'],
+    ['alasan', 'Alasan Permohonan'], ['uraian', 'Uraian Sanksi (Pernyataan Kekhilafan)'], ['lampiran', 'Lampiran Tambahan']
+  ];
+  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const HEAD = { dasarsanksi: 'pasal', tglsptdisampaikanpokokdilunasi: 'tglUtama' }; COLS.forEach(([k, h]) => HEAD[norm(h)] = k);
+
+  function pasalOptions() { const P = PSA.PASAL; return Object.keys(P).filter(k => k !== 'other').map(k => P[k].t + ' (' + P[k].s + ')'); }
+
+  // ---------- parsing nilai ----------
+  const BLN = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+  function toDate(v, XLSX) {
+    if (v == null || v === '') return '';
+    const p2 = n => String(n).padStart(2, '0');
+    if (typeof v === 'number' && XLSX) { const o = XLSX.SSF.parse_date_code(v); return o ? o.y + '-' + p2(o.m) + '-' + p2(o.d) : ''; }
+    if (v instanceof Date) return v.getFullYear() + '-' + p2(v.getMonth() + 1) + '-' + p2(v.getDate());
+    const s = String(v).trim().toLowerCase();
+    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return m[1] + '-' + p2(m[2]) + '-' + p2(m[3]);
+    m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if (m) return m[3] + '-' + p2(m[2]) + '-' + p2(m[1]);
+    m = s.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/); if (m) { const i = BLN.findIndex(b => b.startsWith(m[2].slice(0, 3))); if (i >= 0) return m[3] + '-' + p2(i + 1) + '-' + p2(m[1]); }
+    return 'INVALID:' + v;
+  }
+  function toNum(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return v;
+    let s = String(v).replace(/rp/i, '').replace(/\s/g, '');
+    if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/[.,]/g, '');
+    const n = Number(s); return isNaN(n) ? NaN : n;
+  }
+  const txt = v => v == null ? '' : (typeof v === 'number' ? String(v) : String(v).trim());
+  function mapJenis(v) { const n = norm(v); return { stp: 'STP', skpkb: 'SKPKB', skpkbt: 'SKPKBT', skppbb: 'SKP_PBB', stppbb: 'STP_PBB' }[n] || ''; }
+  function mapPasal(v) {
+    const n = norm(v); if (!n) return '';
+    if (PSA.PASAL[v]) return v;
+    let best = '', len = 0;
+    for (const k in PSA.PASAL) { const s = norm(PSA.PASAL[k].s); if (k !== 'other' && s && n.includes(s) && s.length > len) { best = k; len = s.length; } }
+    if (!best) for (const k in PSA.PASAL) { const t = norm(PSA.PASAL[k].t); if (t && n.startsWith(t)) best = k; }
+    return best || 'other';
+  }
+  function mapKeb(v) { const n = norm(v); if (!n || n.startsWith('tidakdiajukan')) return 'tidak'; if (n.includes('dicabut')) return 'dicabut'; if (n.includes('tidakdipertimbangkan')) return 'tdk_dipertimbangkan'; return 'diajukan'; }
+  function mapGug(v) { const n = norm(v); if (!n || n.startsWith('tidak')) return 'tidak'; if (n.includes('dicabut')) return 'dicabut'; return 'ada'; }
+  function mapSelaku(v) { const n = norm(v); return n.startsWith('wakil') ? 'Wakil' : n.startsWith('kuasa') ? 'Kuasa' : 'Wajib Pajak'; }
+  function mapSPT(v) { const n = norm(v); return !n ? '' : n.startsWith('kurang') || n === 'kb' ? 'KB' : n.startsWith('nihil') ? 'N' : 'LB'; }
+
+  function parseWorkbook(wb, XLSX) {
+    const name = wb.SheetNames.find(n => norm(n) === 'isidata') || wb.SheetNames[0];
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' });
+    const hi = aoa.findIndex(r => r.some(c => HEAD[norm(c)] === 'nomor'));
+    if (hi < 0) throw new Error('Kolom "Nomor SKP/STP" tidak ditemukan. Pakai template dari halaman ini.');
+    const idx = {}; aoa[hi].forEach((c, i) => { const k = HEAD[norm(c)]; if (k && !(k in idx)) idx[k] = i; });
+    const rows = [];
+    for (let r = hi + 1; r < aoa.length; r++) {
+      const a = aoa[r], g = k => idx[k] == null ? '' : a[idx[k]];
+      if (!txt(g('nomor'))) continue;
+      if (/^contoh|^isi |petunjuk/i.test(txt(g('no')))) continue;
+      rows.push(normalizeRow({
+        excelRow: r + 1,
+        nama: txt(g('nama')), npwp: txt(g('npwp')), jabatan: txt(g('jabatan')), alamat: txt(g('alamat')), telp: txt(g('telp')),
+        selaku: mapSelaku(g('selaku')), wpNama: txt(g('wpNama')), wpNpwp: txt(g('wpNpwp')), wpAlamat: txt(g('wpAlamat')),
+        noSurat: txt(g('noSurat')), tempat: txt(g('tempat')), tglSurat: toDate(g('tglSurat'), XLSX), kpp: txt(g('kpp')), kppAlamat: txt(g('kppAlamat')),
+        jenis: mapJenis(g('jenis')), nomor: txt(g('nomor')), tglTerbit: toDate(g('tglTerbit'), XLSX), jenisPajak: txt(g('jenisPajak')), masa: txt(g('masa')),
+        pasal: mapPasal(txt(g('pasal'))), sanksi: toNum(g('sanksi')), pokok: toNum(g('pokok')),
+        tglUtama: toDate(g('tglUtama'), XLSX), tglSebagian: toDate(g('tglSebagian'), XLSX), statusSPT: mapSPT(g('statusSPT')),
+        keberatan: mapKeb(g('keberatan')), pps: norm(g('pps')) === 'ya', gugatan: mapGug(g('gugatan')), pctManual: toNum(g('pctManual')),
+        nop: txt(g('nop')), nopAlamat: txt(g('nopAlamat')), alasan: txt(g('alasan')), uraian: txt(g('uraian')), lampiran: txt(g('lampiran'))
+      }));
+    }
+    return rows;
+  }
+
+  function normalizeRow(row) {
+    const err = [], warn = [];
+    const pn = PSA.parseNomor(row.nomor);
+    if (pn.ok) { if (!row.jenis && pn.jenis) row.jenis = pn.jenis; if (!row.jenisPajak && pn.jenisPajak) row.jenisPajak = pn.jenisPajak; }
+    for (const k of ['tglSurat', 'tglTerbit', 'tglUtama', 'tglSebagian']) if (String(row[k]).startsWith('INVALID:')) { err.push('Format tanggal tidak terbaca: ' + row[k].slice(8)); row[k] = ''; }
+    if (!row.nama) err.push('Nama penandatangan kosong');
+    if (!row.npwp) err.push('NPWP penandatangan kosong');
+    if (row.selaku !== 'Wajib Pajak' && !row.wpNama) err.push('Nama Wajib Pajak wajib diisi jika bertindak sebagai ' + row.selaku);
+    if (!row.jenis) err.push('Jenis ketetapan kosong');
+    if (!row.tglTerbit) err.push('Tanggal SKP/STP kosong');
+    if (!row.pasal) err.push('Dasar sanksi kosong');
+    if (row.sanksi == null || isNaN(row.sanksi)) err.push('Sanksi belum dibayar (Rp) kosong/tidak valid');
+    if (!row.kpp) warn.push('Nama KPP kosong');
+    if (!row.tglSurat) warn.push('Tanggal surat kosong — pakai tanggal hari ini');
+    if (row.gugatan === 'ada') err.push('Upaya hukum masih berjalan — harus dicabut dulu');
+    if ((row.jenis === 'SKP_PBB' || row.jenis === 'STP_PBB') && !row.nop) warn.push('NOP kosong (wajib untuk PBB)');
+    if (row.pasal && row.pasal !== 'other' && row.jenis && !PSA.PASAL[row.pasal].j.includes(row.jenis)) warn.push('Dasar sanksi tidak lazim untuk ' + PSA.JENIS_SHORT[row.jenis]);
+    row.calc = (row.jenis && row.tglTerbit && row.pasal) ? PSA.compute(row) : null;
+    if (row.pctManual != null && !isNaN(row.pctManual)) row.pct = row.pctManual;
+    else if (row.calc && row.calc.status !== 'need') row.pct = row.calc.pct;
+    else { row.pct = null; if (row.calc && row.calc.need.length) err.push('Lengkapi: ' + row.calc.need.map(n => ({ tglUtama: row.calc.uLabel || 'tanggal SPT/pelunasan pokok', tglSebagian: 'tanggal bayar 10%/25% sanksi' }[n] || n)).join(', ')); }
+    if (row.calc && ['no', 'late', 'early'].includes(row.calc.status) && row.pctManual == null) err.push(row.calc.reason);
+    if (row.pct === 0 && !err.length) err.push('Persentase 0% — tidak memenuhi kebijakan');
+    if (row.calc && row.calc.ev && row.tglSurat && row.calc.ev > row.tglSurat) warn.push('Tanggal pembayaran/SPT setelah tanggal surat. Syarat harus sudah terpenuhi saat permohonan diajukan.');
+    row.err = err; row.warn = warn;
+    return row;
+  }
+
+  // ---------- teks ----------
+  const TB = ['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas','dua belas'];
+  function isPBB(row) { return row.jenis === 'SKP_PBB' || row.jenis === 'STP_PBB'; }
+  function amounts(row) {
+    const S = row.sanksi || 0, pct = row.pct || 0;
+    return { S, pct, kurang: Math.round(S * pct) / 100, menurut: S - Math.round(S * pct) / 100 };
+  }
+  function jenisAju(row) { return isPBB(row) ? 'pengurangan denda administratif Pajak Bumi dan Bangunan' : row.pct === 100 ? 'penghapusan sanksi administratif' : 'pengurangan sanksi administratif'; }
+  function namaKetetapan(row) { return PSA.JENIS[row.jenis] + (row.jenisPajak && !isPBB(row) ? ' ' + row.jenisPajak : ''); }
+  function uraian(row) {
+    if (row.uraian) return row.uraian;
+    const p = PSA.PASAL[row.pasal] || {}, a = amounts(row);
+    return [p.u || 'Sanksi administratif', row.jenisPajak && !isPBB(row) ? row.jenisPajak : '', row.masa].filter(Boolean).join(' ') +
+      ' yang mengakibatkan timbulnya sanksi administratif berdasarkan ' + (p.s || '') + ' sebesar ' + PSA.rp(a.S) +
+      ' sebagaimana tercantum dalam ' + PSA.JENIS_SHORT[row.jenis] + ' Nomor ' + row.nomor;
+  }
+  function aksi(row) {
+    const c = row.calc; if (!c || !c.ev || row.pctManual != null) return '';
+    const t = c.tiers[c.idx]; if (!t) return '';
+    if (c.track === 'PART_OLD' || c.track === 'PART_NEW') return 'Wajib Pajak telah membayar ' + t.bayar + '% dari sanksi administratif tersebut sebesar ' + PSA.rp(Math.round((row.sanksi || 0) * t.bayar) / 100) + ' pada tanggal ' + PSA.tgl(c.ev) + '. ';
+    if (row.pasal === 'p7') return 'Wajib Pajak telah menyampaikan Surat Pemberitahuan pada tanggal ' + PSA.tgl(c.ev) + '. ';
+    if (row.pasal === 'p8') return 'Wajib Pajak telah menyampaikan pembetulan Surat Pemberitahuan dan melunasi kekurangan pembayarannya pada tanggal ' + PSA.tgl(c.ev) + '. ';
+    if (row.pasal === 'p9') return 'Wajib Pajak telah menyampaikan Surat Pemberitahuan dan menyetor pajak terutangnya pada tanggal ' + PSA.tgl(c.ev) + '. ';
+    return 'Wajib Pajak telah melunasi ' + c.objPokok.replace(/ \(.*\)/, '') + (row.pokok ? ' sebesar ' + PSA.rp(row.pokok) : '') + ' pada tanggal ' + PSA.tgl(c.ev) + '. ';
+  }
+  function alasan(row) {
+    if (row.alasan) return row.alasan;
+    const verb = isPBB(row) ? 'pengurangan denda administratif' : (row.pct === 100 ? 'penghapusan' : 'pengurangan') + ' sanksi administratif';
+    return 'Sanksi administratif tersebut timbul karena kekhilafan atau bukan karena kesalahan Wajib Pajak. ' + aksi(row) +
+      'Dengan demikian Wajib Pajak memenuhi persyaratan ' + verb + ' sebesar ' + row.pct + '% sebagaimana diatur dalam Keputusan Direktur Jenderal Pajak Nomor KEP-239/PJ/2026 tentang Kebijakan Perpajakan sehubungan dengan Pengurangan atau Penghapusan Sanksi Administratif. ' +
+      (row.gugatan === 'dicabut' ? 'Gugatan dan/atau upaya hukum lainnya yang pernah diajukan telah dicabut.' : 'Wajib Pajak tidak mengajukan gugatan dan/atau upaya hukum lainnya atas ketetapan tersebut.');
+  }
+  function lampiranList(row) {
+    const L = [];
+    L.push(row.gugatan === 'dicabut' ? ['Surat permohonan pencabutan gugatan dan/atau upaya hukum lainnya', '1 set'] : ['Surat Pernyataan Tidak Mengajukan Gugatan dan/atau Upaya Hukum Lainnya', '1 lembar']);
+    L.push(['Surat Pernyataan Sanksi Administratif Timbul karena Kekhilafan atau Bukan karena Kesalahan', '1 lembar']);
+    L.push(['Fotokopi ' + PSA.JENIS_SHORT[row.jenis] + ' Nomor ' + row.nomor, '1 set']);
+    const c = row.calc;
+    if (c && c.track) {
+      if (c.track.startsWith('PART')) L.push(['Bukti pembayaran sebagian sanksi administratif', '1 set']);
+      else if (row.pasal === 'p7') L.push(['Bukti penerimaan Surat Pemberitahuan', '1 set']);
+      else if (row.pasal === 'p8' || row.pasal === 'p9') L.push(['Bukti penerimaan Surat Pemberitahuan dan bukti setor', '1 set']);
+      else L.push(['Bukti pelunasan ' + c.objPokok.replace(/ \(.*\)/, ''), '1 set']);
+    }
+    if (row.selaku === 'Kuasa') L.push(['Surat Kuasa Khusus', '1 set']);
+    if (row.lampiran) row.lampiran.split(/;|\n/).map(s => s.trim()).filter(Boolean).forEach(s => L.push([s, '1 set']));
+    return L;
+  }
+
+  // ---------- docx ----------
+  const FONT = 'Arial', SZ = 22, W = 8787; // A4, margin kiri 3 cm, kanan 2,5 cm
+  function P(text, o) {
+    const d = D(); o = o || {};
+    const runs = (Array.isArray(text) ? text : [text]).map(t => typeof t === 'string' ? new d.TextRun({ text: t, font: FONT, size: SZ, bold: o.bold }) : new d.TextRun(Object.assign({ font: FONT, size: SZ }, t)));
+    return new d.Paragraph({ children: runs, alignment: o.align, spacing: { after: o.after == null ? 60 : o.after, before: o.before || 0, line: o.line || 264 },
+      indent: o.indent, tabStops: o.tabs, keepNext: o.keepNext });
+  }
+  function kv(label, value, base) { // "label : value" dengan hanging indent
+    const d = D(); base = base || 0; const c1 = base + 2100, c2 = c1 + 250;
+    return P(label + '\t:\t' + (value || '-'), { tabs: [{ type: d.TabStopType.LEFT, position: c1 }, { type: d.TabStopType.LEFT, position: c2 }], indent: { left: c2, hanging: c2 - base }, after: 20 });
+  }
+  const box = on => on ? '\u2612' : '\u2610';
+  function identitas(row, withPBB) {
+    const out = [
+      kv('Nama', row.nama), kv('NPWP', row.npwp), kv('Jabatan', row.selaku === 'Wajib Pajak' && !row.jabatan ? '-' : row.jabatan),
+      kv('Alamat', row.alamat), kv('Nomor Telepon', row.telp),
+      kv('Bertindak selaku', box(row.selaku === 'Wajib Pajak') + ' Wajib Pajak     ' + box(row.selaku === 'Wakil') + ' Wakil     ' + box(row.selaku === 'Kuasa') + ' Kuasa'),
+      P('dari Wajib Pajak', { indent: { left: 2350 }, after: 20 }),
+      kv('Nama', row.selaku === 'Wajib Pajak' ? '-' : row.wpNama, 2350), kv('NPWP', row.selaku === 'Wajib Pajak' ? '-' : row.wpNpwp, 2350),
+      kv('Alamat', row.selaku === 'Wajib Pajak' ? '-' : row.wpAlamat, 2350)
+    ];
+    if (withPBB) out.push(P('atas objek pajak:', { indent: { left: 2350 }, after: 20, before: 60 }), kv('NOP', row.nop, 2350), kv('Alamat', row.nopAlamat, 2350));
+    return out;
+  }
+  function signerLabel(row) { return row.selaku === 'Wajib Pajak' ? 'Wajib Pajak' : row.selaku + ' Wajib Pajak'; }
+  function signature(row, opts) {
+    const d = D(), nb = { style: d.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, NB = { top: nb, bottom: nb, left: nb, right: nb, insideHorizontal: nb, insideVertical: nb };
+    const right = [];
+    if (opts.dated) right.push(P((row.tempat || '…………') + ', ' + PSA.tgl(row.tglSurat), { after: 20 }));
+    if (opts.lead) right.push(P(opts.lead, { after: 20 }));
+    right.push(P(signerLabel(row), { after: 120 }));
+    if (opts.meterai) {
+      right.push(new d.Table({ width: { size: 1500, type: d.WidthType.DXA }, columnWidths: [1500],
+        rows: [new d.TableRow({ height: { value: 900, rule: d.HeightRule.ATLEAST }, children: [new d.TableCell({ verticalAlign: d.VerticalAlign.CENTER,
+          borders: { top: { style: d.BorderStyle.DASHED, size: 4, color: '808080' }, bottom: { style: d.BorderStyle.DASHED, size: 4, color: '808080' }, left: { style: d.BorderStyle.DASHED, size: 4, color: '808080' }, right: { style: d.BorderStyle.DASHED, size: 4, color: '808080' } },
+          children: [P([{ text: 'Meterai', size: 16, color: '808080' }], { align: d.AlignmentType.CENTER, after: 0 }), P([{ text: 'Rp10.000', size: 16, color: '808080' }], { align: d.AlignmentType.CENTER, after: 0 })] })] })] }));
+      right.push(P('', { after: 120 }));
+    } else right.push(P('', { after: 600 }));
+    right.push(P([{ text: row.nama || '……………………………', bold: true, underline: {} }], { after: 0 }));
+    return new d.Table({ width: { size: W, type: d.WidthType.DXA }, columnWidths: [4600, W - 4600], borders: NB,
+      rows: [new d.TableRow({ cantSplit: true, children: [new d.TableCell({ borders: NB, width: { size: 4600, type: d.WidthType.DXA }, children: [P('')] }),
+        new d.TableCell({ borders: NB, width: { size: W - 4600, type: d.WidthType.DXA }, children: right })] })] });
+  }
+  function grid(head, rows, widths) {
+    const d = D(), b = { style: d.BorderStyle.SINGLE, size: 4, color: '000000' }, B = { top: b, bottom: b, left: b, right: b };
+    const cell = (t, w, bold, al) => new d.TableCell({ borders: B, width: { size: w, type: d.WidthType.DXA }, verticalAlign: d.VerticalAlign.CENTER,
+      margins: { top: 60, bottom: 60, left: 90, right: 90 }, children: [P([{ text: t, bold }], { align: al, after: 0 })] });
+    return new d.Table({ width: { size: widths.reduce((a, c) => a + c, 0), type: d.WidthType.DXA }, columnWidths: widths,
+      rows: [new d.TableRow({ tableHeader: true, children: head.map((h, i) => cell(h, widths[i], true, d.AlignmentType.CENTER)) })]
+        .concat(rows.map(r => new d.TableRow({ children: r.map((t, i) => cell(t, widths[i], false, i === 0 && widths[0] < 800 ? d.AlignmentType.CENTER : d.AlignmentType.LEFT)) }))) });
+  }
+  function doc(children) {
+    const d = D();
+    return new d.Document({ creator: 'Kalkulator PSA KEP-239', styles: { default: { document: { run: { font: FONT, size: SZ } } } },
+      sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1418, bottom: 1418, left: 1701, right: 1418 } } }, children }] });
+  }
+  const J = () => D().AlignmentType.JUSTIFIED, C = () => D().AlignmentType.CENTER;
+
+  function permohonan(row) {
+    const d = D(), a = amounts(row), L = lampiranList(row), pbb = isPBB(row);
+    const n = L.length, hal = pbb ? 'Permohonan Pengurangan Denda Administratif Pajak Bumi dan Bangunan' : 'Permohonan Pengurangan atau Penghapusan Sanksi Administratif';
+    const tabsR = [{ type: d.TabStopType.LEFT, position: 1300 }, { type: d.TabStopType.LEFT, position: 1550 }, { type: d.TabStopType.RIGHT, position: W }];
+    const ch = [
+      P('Nomor\t:\t' + (row.noSurat || '…………') + '\t' + (row.tempat || '…………') + ', ' + PSA.tgl(row.tglSurat), { tabs: tabsR, after: 20 }),
+      P('Lampiran\t:\t' + n + ' (' + (TB[n] || n) + ') berkas', { tabs: tabsR, after: 20 }),
+      P('Hal\t:\t' + hal, { tabs: tabsR, indent: { left: 1550, hanging: 1550 }, after: 240 }),
+      P('Yth. Direktur Jenderal Pajak', { after: 0 }),
+      P('Melalui Kantor Pelayanan Pajak ' + (row.kpp || '…………………………'), { after: 0 }),
+      P(row.kppAlamat || '……………………………………………', { after: 240 }),
+      P('Yang bertanda tangan di bawah ini:', { after: 80 }),
+      ...identitas(row, pbb),
+      P('bersama ini mengajukan permohonan ' + (pbb ? 'pengurangan denda administratif Pajak Bumi dan Bangunan' : 'pengurangan atau penghapusan sanksi administratif') + ' yang tercantum dalam ' + namaKetetapan(row) + ':', { align: J(), before: 160, after: 80 }),
+      kv('Nomor', row.nomor), kv('Tanggal', PSA.tgl(row.tglTerbit)), kv(/tahun/i.test(row.masa) ? 'Tahun Pajak' : /masa/i.test(row.masa) ? 'Masa Pajak' : 'Masa/Tahun Pajak', (row.masa || '-').replace(/^(masa|tahun)\s+pajak\s+/i, ''))
+    ];
+    if (pbb) ch.push(kv('Denda administrasi PBB', PSA.rp(a.S)), kv('Pengurangan sebesar', a.pct + '%'), kv('PBB Terutang', row.pokok != null ? PSA.rp(row.pokok) : '-'));
+    ch.push(
+      P('Alasan permohonan', { before: 160, after: 40, bold: true }),
+      P(alasan(row), { align: J(), after: 160 }),
+      P('Berdasarkan hal tersebut di atas, dengan ini dimohon ' + jenisAju(row) + ' menjadi sebesar ' + PSA.rp(a.menurut) + '.', { align: J(), after: 160 }),
+      P('Sebagai kelengkapan permohonan, terlampir disampaikan:', { after: 80, keepNext: true }),
+      grid(['No.', 'Jenis Dokumen', 'Set/Lembar'], L.map((x, i) => [String(i + 1), x[0], x[1]]), [600, W - 2200, 1600]),
+      P('Demikian surat permohonan kami sampaikan untuk dapat dipertimbangkan.', { before: 160, after: 200 }),
+      signature(row, { meterai: false })
+    );
+    return doc(ch);
+  }
+  function pernyataanGugatan(row) {
+    const pbb = isPBB(row);
+    return doc([
+      P('SURAT PERNYATAAN', { align: C(), bold: true, after: 0 }),
+      P('TIDAK MENGAJUKAN GUGATAN DAN/ATAU UPAYA HUKUM LAINNYA', { align: C(), bold: true, after: 320 }),
+      P('Saya yang bertanda tangan di bawah ini:', { after: 80 }),
+      ...identitas(row, pbb),
+      P('dengan ini menyatakan bahwa sehubungan dengan permohonan pengurangan atau penghapusan sanksi administratif yang saya ajukan atas ' + PSA.JENIS_SHORT[row.jenis] + ',', { align: J(), before: 160, after: 120 }),
+      grid(['Nomor SKP dan/atau STP', 'Tanggal SKP dan/atau Tanggal STP', 'Jenis Pajak', 'Masa atau Tahun Pajak'],
+        [[row.nomor, PSA.tgl(row.tglTerbit), pbb ? 'PBB' : (row.jenisPajak || '-'), row.masa || '-']], [2500, 2300, 1900, W - 6700]),
+      P('saya tidak mengajukan gugatan dan/atau upaya hukum lainnya.', { before: 120, after: 160 }),
+      P('Demikian surat pernyataan ini saya buat dengan sebenarnya untuk digunakan sebagai kelengkapan permohonan pengurangan atau penghapusan sanksi administratif.', { align: J(), after: 240 }),
+      signature(row, { meterai: true, dated: true, lead: 'Yang membuat pernyataan,' })
+    ]);
+  }
+  function pernyataanKhilaf(row) {
+    return doc([
+      P('SURAT PERNYATAAN SANKSI ADMINISTRATIF TIMBUL KARENA', { align: C(), bold: true, after: 0 }),
+      P('KEKHILAFAN ATAU BUKAN KARENA KESALAHAN', { align: C(), bold: true, after: 320 }),
+      P('Saya yang bertanda tangan di bawah ini:', { after: 80 }),
+      ...identitas(row, isPBB(row)),
+      P('Sehubungan dengan permohonan pengurangan atau penghapusan sanksi administratif:', { before: 160, after: 60 }),
+      kv('Nomor', row.nomor), kv('Tanggal', PSA.tgl(row.tglTerbit) + ','),
+      P('dengan ini saya menyatakan bahwa:', { before: 120, after: 60 }),
+      P(uraian(row) + ' dilakukan karena kekhilafan atau bukan karena kesalahan saya.', { align: J(), after: 160 }),
+      P('Demikian Surat Pernyataan ini saya buat dengan sebenar-benarnya.', { after: 240 }),
+      signature(row, { meterai: true, dated: true })
+    ]);
+  }
+  const safe = s => String(s || '').replace(/[\/\\]/g, '-').replace(/[^A-Za-z0-9 ._-]/g, '').trim();
+  function build(row) {
+    if (!row.tglSurat) row.tglSurat = todayLocal();
+    const tag = safe(row.nomor);
+    const out = [{ name: '01 Surat Permohonan ' + tag + '.docx', doc: permohonan(row) }];
+    if (row.gugatan !== 'dicabut') out.push({ name: '02 Pernyataan Tidak Mengajukan Gugatan ' + tag + '.docx', doc: pernyataanGugatan(row) });
+    out.push({ name: '03 Pernyataan Kekhilafan ' + tag + '.docx', doc: pernyataanKhilaf(row) });
+    return { folder: String(row.excelRow - 0 || '') + ' ' + (row.selaku === 'Wajib Pajak' ? row.nama : row.wpNama || row.nama).slice(0, 40).replace(/[^A-Za-z0-9 ._-]/g, '') + ' ' + tag, files: out };
+  }
+  function todayLocal() { const t = new Date(), p = n => String(n).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); }
+
+  return { COLS, parseWorkbook, normalizeRow, build, pasalOptions, alasan, uraian, amounts, lampiranList, safe };
+})();
+if (typeof module !== 'undefined') module.exports = DocGen;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const nw = new Date(), TODAY = nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate());
+const KEY = 'psa239-wiz-v1';
+const num = s => { const n = Number(String(s || '').replace(/[^\d]/g, '')); return isNaN(n) ? 0 : n; };
+const fmt = n => n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+const isPBB = j => j === 'SKP_PBB' || j === 'STP_PBB';
+const SPTK = ['p7', 'p8', 'p9'];
+let S = {}, D = {};
+try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; S = o.S || {}; D = o.D || {}; } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ S, D })); } catch (e) {} };
+
+const JENIS_OPT = [
+  ['STP', 'STP · Surat Tagihan Pajak', 'Biasanya karena telat lapor, telat bayar, atau faktur pajak'],
+  ['SKPKB', 'SKPKB · Surat Ketetapan Pajak Kurang Bayar', 'Hasil pemeriksaan'],
+  ['SKPKBT', 'SKPKBT · Surat Ketetapan Pajak Kurang Bayar Tambahan', 'Ketetapan tambahan setelah SKPKB'],
+  ['SKP_PBB', 'SKP PBB', 'Ketetapan Pajak Bumi dan Bangunan'],
+  ['STP_PBB', 'STP PBB', 'Tagihan denda PBB yang terlambat dibayar']];
+const needKeb = () => PSA.SKP_PASAL.includes(S.pasal) || PSA.P19.includes(S.pasal);
+const nya = w => w + (/[A-Z]$/.test(w) ? '-nya' : 'nya');
+const pokokWord = () => S.keb === 'diajukan' && PSA.P19.includes(S.pasal) ? 'utang pajak' : isPBB(S.jenis) ? 'pokok PBB' : 'pokok pajak';
+
+function flow() {
+  const f = ['nomor']; if (!S.jenisAuto) f.push('jenis');
+  f.push('terbit'); if (!isPBB(S.jenis)) f.push('sebab');
+  if (S.pasal === 'excl' || S.pasal === 'other') return f;
+  f.push('nilai');
+  if (needKeb()) f.push('keb');
+  if (S.keb === 'diajukan' && PSA.SKP_PASAL.includes(S.pasal)) return f;
+  if (S.pasal === 'pbb11' && S.keb === 'diajukan') return f;
+  if (S.pasal !== 'p14_4') { f.push('bayar'); if (S.status === 'post') f.push('tgl'); }
+  return f;
+}
+const opt = (v, t, s, on) => '<button type="button" class="opt' + (on ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</button>';
+const sptWord = () => S.pasal === 'p8' ? 'pembetulan SPT' : 'SPT';
+
+const STEPS = {
+  nomor: {
+    q: () => 'Berapa nomor surat STP atau SKP Anda?',
+    h: () => 'Ada di bagian atas surat, contohnya 00012/107/25/011/26.',
+    body: () => '<input type="text" id="in" inputmode="numeric" placeholder="00012/107/25/011/26" value="' + esc(S.nomor || '') + '"><div class="chips" id="det"></div><button type="button" class="link" id="skip">Tidak punya nomornya? Lewati</button>',
+    init: () => { const f = () => { const p = PSA.parseNomor($('in').value); $('det').innerHTML = p.ok && p.jenis ? ['Terbaca: ' + (PSA.JENIS_SHORT[p.jenis] || p.jenis), p.jenisPajak, 'tahun pajak ' + p.tahunPajak].filter(Boolean).map(x => '<span class="chip">' + esc(x) + '</span>').join('') : ''; }; $('in').addEventListener('input', f); f(); $('skip').onclick = () => { $('in').value = ''; next(); }; },
+    read: () => {
+      S.nomor = $('in').value.trim(); const p = PSA.parseNomor(S.nomor);
+      if (S.nomor && !p.ok) { S.jenisAuto = false; return true; }
+      if (p.ok && ['STP', 'SKPKB', 'SKPKBT'].includes(p.jenis) && !S.forceJenis) { if (S.jenis !== p.jenis) { S.pasal = ''; S.pps = false; } S.jenis = p.jenis; S.jenisAuto = true; }
+      else S.jenisAuto = false;
+      if (p.ok) { S.tp = p.tahunPajak; S.jp = p.jenisPajak || ''; }
+      return true;
+    }
+  },
+  jenis: {
+    q: () => 'Surat yang Anda terima jenisnya apa?', h: () => 'Lihat judul di bagian atas surat.',
+    body: () => '<div class="opts">' + JENIS_OPT.map(o => opt(o[0], o[1], o[2], S.jenis === o[0])).join('') + '</div>',
+    pick: v => { if (S.jenis !== v) { S.pasal = ''; S.pps = false; } S.jenis = v; if (v === 'SKP_PBB') S.pasal = 'pbb10'; if (v === 'STP_PBB') S.pasal = 'pbb11'; },
+    read: () => !!S.jenis || 'Pilih salah satu.'
+  },
+  terbit: {
+    q: () => 'Tanggal berapa surat itu terbit?', h: () => 'Tanggal yang tertulis di surat, biasanya di dekat nomornya.',
+    body: () => '<input type="date" id="in" value="' + esc(S.tglTerbit || '') + '">',
+    read: () => { const v = $('in').value; if (!PSA.validDate(v)) return 'Isi tanggalnya dulu.'; if (v > TODAY) return 'Tanggal terbit tidak boleh setelah hari ini.'; S.tglTerbit = v; return true; }
+  },
+  sebab: {
+    q: () => 'Sanksinya karena apa?', h: () => 'Cocokkan dengan pasal yang tertulis di surat (bagian dasar penagihan atau perhitungan sanksi).',
+    body: () => {
+      let ks = Object.keys(PSA.PASAL).filter(k => PSA.PASAL[k].j.includes(S.jenis) && k !== 'other');
+      let h = ks.map(k => opt(k, PSA.PASAL[k].t, PSA.PASAL[k].s, S.pasal === k && !S.pps)).join('');
+      if (S.jenis === 'SKPKB' || S.jenis === 'SKPKBT') { const k = S.jenis === 'SKPKB' ? 'p13_2' : 'p15_2'; h += opt('pps:' + k, 'Terkait Program Pengungkapan Sukarela (PPS)', 'Harta yang kurang diungkap · ' + PSA.PASAL[k].s, S.pps); }
+      h += opt('other', PSA.PASAL.other.t, '', S.pasal === 'other');
+      return '<div class="opts">' + h + '</div><button type="button" class="link" id="chg">Bukan ' + esc(PSA.JENIS_SHORT[S.jenis] || '') + '? Ganti jenis surat</button>';
+    },
+    init: () => { $('chg').onclick = () => { S.forceJenis = true; S.jenisAuto = false; go(flow().indexOf('jenis')); }; },
+    pick: v => { if (v.startsWith('pps:')) { S.pasal = v.slice(4); S.pps = true; } else { S.pasal = v; S.pps = false; } },
+    read: () => !!S.pasal || 'Pilih salah satu.'
+  },
+  nilai: {
+    q: () => 'Berapa sanksi yang belum dibayar?', h: () => 'Jumlah bunga, denda, atau kenaikan di surat. Kalau sebagian sudah dibayar, isi sisanya saja.',
+    body: () => '<div class="rp"><span>Rp</span><input type="text" id="in" inputmode="numeric" placeholder="0" value="' + esc(fmt(S.sanksi)) + '"></div>',
+    init: () => { $('in').addEventListener('input', e => { const c = e.target, n = num(c.value); c.value = fmt(n); }); },
+    read: () => { const n = num($('in').value); if (!n) return 'Isi nilai sanksinya.'; S.sanksi = n; return true; }
+  },
+  keb: {
+    q: () => PSA.SKP_PASAL.includes(S.pasal) ? 'Apakah Anda mengajukan keberatan atas ' + PSA.JENIS_SHORT[S.jenis] + ' ini?' : S.pasal === 'pbb11' ? 'Apakah SKP PBB-nya diajukan keberatan?' : 'Apakah SKP yang terlambat dilunasi itu diajukan keberatan?',
+    h: () => '',
+    body: () => '<div class="opts">' + (PSA.SKP_PASAL.includes(S.pasal)
+      ? opt('tidak', 'Tidak', '', S.keb === 'tidak') + opt('diajukan', 'Ya', 'Keberatan masih diproses atau sudah diputus', S.keb === 'diajukan') + opt('dicabut', 'Ya, tapi sudah dicabut', '', S.keb === 'dicabut')
+      : opt('tidak', 'Tidak', '', S.keb === 'tidak') + opt('diajukan', 'Ya', '', S.keb === 'diajukan')) + '</div>',
+    pick: v => { S.keb = v; }, read: () => !!S.keb || 'Pilih salah satu.'
+  },
+  bayar: {
+    q: () => SPTK.includes(S.pasal) ? (S.pasal === 'p8' ? 'Kapan pembetulan SPT dilaporkan dan kurang bayarnya disetor?' : S.pasal === 'p9' ? 'Kapan SPT dilaporkan dan pajaknya disetor?' : 'Kapan SPT-nya dilaporkan?') : 'Apakah ' + nya(pokokWord()) + ' sudah lunas?',
+    h: () => SPTK.includes(S.pasal) ? 'Tanggal 8 Oktober 2026 adalah awal program.' : 'Yang dimaksud pokok adalah pajak terutang di surat, di luar sanksinya. Tanggal 8 Oktober 2026 adalah awal program.',
+    body: () => {
+      const preOk = !(S.tglTerbit >= PSA.P0 && (PSA.SKP_PASAL.includes(S.pasal) || S.pasal === 'p14_3'));
+      const spt = SPTK.includes(S.pasal);
+      return '<div class="opts">' + (preOk ? opt('pre', spt ? 'Sebelum 8 Oktober 2026' : 'Sudah lunas sebelum 8 Oktober 2026', '', S.status === 'pre') : '') +
+        opt('post', spt ? 'Pada atau setelah 8 Oktober 2026' : 'Sudah lunas pada atau setelah 8 Oktober 2026', '', S.status === 'post') +
+        opt('belum', spt ? 'Belum dilaporkan' : 'Belum lunas', '', S.status === 'belum') + '</div>';
+    },
+    pick: v => { S.status = v; },
+    read: () => { if (!S.status) return 'Pilih salah satu.'; if (S.status === 'pre') S.tglUtama = '2026-10-01'; if (S.status === 'belum') S.tglUtama = TODAY; return true; }
+  },
+  tgl: {
+    q: () => SPTK.includes(S.pasal) ? 'Tanggal berapa ' + sptWord() + ' itu dilaporkan?' : 'Tanggal berapa ' + pokokWord() + ' dilunasi?',
+    h: () => '', body: () => '<input type="date" id="in" value="' + esc(S.status === 'post' && S.tglUtama >= PSA.P0 ? S.tglUtama : '') + '">',
+    read: () => { const v = $('in').value; if (!PSA.validDate(v)) return 'Isi tanggalnya dulu.'; if (v < PSA.P0) return 'Kalau sebelum 8 Oktober 2026, kembali dan pilih jawaban "sebelum 8 Oktober 2026".'; S.tglUtama = v; return true; }
+  }
+};
+
+let cur = 0;
+function go(i) {
+  const f = flow(); cur = Math.max(0, i);
+  if (cur >= f.length) return result();
+  $('res').hidden = true; $('docf').hidden = true; $('wiz').hidden = false;
+  const id = f[cur], st = STEPS[id], tot = f.length + 1;
+  $('progT').textContent = 'Pertanyaan ' + (cur + 1) + ' dari ' + (f.length);
+  $('progB').style.width = Math.round(cur / tot * 100) + '%';
+  const h = st.h();
+  $('stepF').innerHTML = '<h2 class="q" tabindex="-1" id="qh">' + esc(st.q()) + '</h2>' + (h ? '<p class="hint">' + esc(h) + '</p>' : '') + st.body() +
+    '<p class="err" id="er" role="alert"></p><div class="nav">' + (cur ? '<button type="button" class="ghost" id="back">Kembali</button>' : '<span></span>') + (st.pick ? '' : '<button type="submit">Lanjut</button>') + '</div>';
+  if (st.init) st.init();
+  if (st.pick) $('stepF').querySelectorAll('.opt').forEach(b => b.onclick = () => { st.pick(b.dataset.v); persist(); next(); });
+  if ($('back')) $('back').onclick = () => go(cur - 1);
+  const inp = $('in'); (inp && !matchMedia('(pointer:coarse)').matches ? inp : $('qh')).focus({ preventScroll: true });
+  if ($('wiz').getBoundingClientRect().top < 0) $('wiz').scrollIntoView();
+}
+function next() {
+  const f = flow(), st = STEPS[f[cur]], ok = st.read();
+  if (ok !== true) { $('er').textContent = ok; return; }
+  persist(); go(cur + 1);
+}
+$('stepF').addEventListener('submit', e => { e.preventDefault(); next(); });
+
+// ---------- hasil ----------
+let R = null;
+function inputs() {
+  return { jenis: S.jenis, pasal: S.pasal, tglTerbit: S.tglTerbit, tglUtama: S.tglUtama || TODAY, tglSebagian: TODAY, keberatan: S.keb || 'tidak', gugatan: 'tidak', pps: !!S.pps, sebelumnya: 0, sanksi: S.sanksi || 0, statusSPT: '' };
+}
+function deadline(s) { return PSA.hari(s) + ', ' + PSA.tgl(s); }
+function result() {
+  const r = PSA.compute(inputs()); R = r;
+  $('wiz').hidden = true; $('res').hidden = false;
+  const big = $('rBig'), Sx = S.sanksi || 0;
+  big.classList.toggle('zero', !r.pct);
+  const t = r.tiers && r.tiers[r.idx], part = t && t.bayar, done = S.status === 'post' && r.ev < TODAY;
+  if (r.status === 'no' || (r.status !== 'ok' && r.status !== 'blocked' && !t)) {
+    $('rHead').textContent = r.status === 'late' ? 'Waktunya sudah lewat' : 'Sanksi ini tidak bisa dikurangi lewat program ini';
+    big.textContent = '0%'; $('rSum').textContent = '';
+    const why = S.keb === 'diajukan' && PSA.SKP_PASAL.includes(S.pasal) ? 'Sanksi dalam SKP yang diajukan keberatan tidak bisa dimohonkan pengurangannya. Kalau nanti terbit STP bunga karena telat melunasi SKP itu (Pasal 19 ayat (1)), STP tersebut bisa dicek di sini.' : r.reason || '';
+    $('rMust').innerHTML = esc(why) + (S.pasal === 'other' || S.pasal === 'p14_3' || r.status === 'late' ? '<small>Masih bisa mengajukan permohonan pengurangan sanksi biasa ke KPP (Pasal 36 ayat (1) huruf a UU KUP), tetapi tanpa besaran pasti.</small>' : '');
+    $('rLadW').hidden = !(r.tiers && r.tiers.length); $('rTodoW').hidden = true; $('docf').hidden = true;
+  } else {
+    $('rHead').textContent = r.pct === 100 ? 'Sanksi Anda bisa dihapus seluruhnya' : 'Sanksi Anda bisa dikurangi ' + r.pct + '%';
+    big.textContent = r.pct + '%';
+    const pay = Sx - r.kurang;
+    $('rSum').innerHTML = 'Dari sanksi <b>' + PSA.rp0(Sx) + '</b>, ' + (pay ? (part ? 'cukup bayar' : 'yang tetap dibayar') + ' <b>' + PSA.rp0(pay) + '</b>.' : 'tidak ada yang perlu dibayar.');
+    let must;
+    const what = part ? 'bayar ' + t.bayar + '% dari sanksi, yaitu <b>' + PSA.rp0(Math.round(Sx * t.bayar) / 100) + '</b>,' :
+      S.pasal === 'p7' ? 'laporkan SPT-nya' : S.pasal === 'p8' ? 'laporkan pembetulan SPT dan setor kurang bayarnya' : S.pasal === 'p9' ? 'laporkan SPT dan setor pajaknya' : 'lunasi ' + nya(pokokWord());
+    if (done) must = (SPTK.includes(S.pasal) ? PSA.cap1(sptWord()) + ' Anda dilaporkan ' : PSA.cap1(pokokWord()) + ' Anda dilunasi ') + PSA.tgl(r.ev) + ', jadi sudah masuk potongan ' + r.pct + '%.' + '<small>Tinggal ajukan permohonannya.</small>';
+    else must = 'Syaratnya: ' + what + ' paling lambat <b>' + deadline(t.to) + '</b>.' + (part ? '<small>' + (SPTK.includes(S.pasal) ? 'SPT dilaporkan sebelum 8 Oktober 2026, jadi skemanya' : S.pasal === 'p14_4' ? 'Untuk denda faktur pajak, skemanya' : PSA.cap1(pokokWord()) + ' sudah lunas sebelum 8 Oktober 2026, jadi skemanya') + ' bayar sebagian sanksi. Sisanya dihapus.</small>' : '');
+    if (r.blockers.length) must += '<small>' + r.blockers.map(esc).join(' ') + '</small>';
+    $('rMust').innerHTML = must;
+    $('rLadW').hidden = done;
+    const todo = [];
+    if (!done) todo.push(part ? 'Bayar ' + PSA.rp0(Math.round(Sx * t.bayar) / 100) + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>.' :
+      SPTK.includes(S.pasal) ? PSA.cap1(what) + ' paling lambat ' + PSA.tglS(t.to) + '.' : 'Lunasi ' + pokokWord() + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>. Pembayaran dihitung ke pokok lebih dulu.');
+    todo.push('Siapkan dua surat pernyataan bermeterai Rp10.000.<br><button type="button" id="mk">Buat suratnya otomatis</button>');
+    todo.push('Ajukan permohonan di Coretax: <i>Layanan WP → Buat Permohonan Layanan Administrasi → AS.26-03</i>, unggah kedua surat pernyataan, lalu tanda tangani. Bisa juga langsung ke KPP. Paling lambat ' + PSA.tgl(PSA.DEADLINE) + '.');
+    $('rTodo').innerHTML = todo.map(x => '<li>' + x + '</li>').join(''); $('rTodoW').hidden = false;
+    $('mk').onclick = () => { $('docf').hidden = false; fillDoc(); $('docf').scrollIntoView({ behavior: 'smooth' }); };
+  }
+  if (r.tiers && r.tiers.length) {
+    const L = r.tiers.map((x, i) => '<li class="' + (i === r.idx ? 'on' : x.to < TODAY ? 'off' : '') + '"><b>' + x.pct + '%</b><span>' + (x.bayar ? 'Bayar ' + x.bayar + '% sanksi, ' : '') + (i === 0 ? 'sampai ' + PSA.tglS(x.to) : PSA.tglS(x.from) + ' – ' + PSA.tglS(x.to)) + '</span></li>');
+    L.push('<li class="off"><b>0%</b><span>Setelah ' + PSA.tglS(r.tiers[r.tiers.length - 1].to) + ', tidak ada potongan</span></li>');
+    $('rLad').innerHTML = L.join('');
+  }
+  $('rMore').innerHTML = (r.dasar ? '<p>KEP-239/PJ/2026 ' + esc(r.dasar) + '. Jenis sanksi: ' + esc(PSA.PASAL[S.pasal] ? PSA.PASAL[S.pasal].s : '') + '.</p>' : '') + (r.notes || []).map(n => '<p>' + esc(n) + '</p>').join('');
+  $('res').scrollIntoView(); $('rHead').setAttribute('tabindex', '-1'); $('rHead').focus({ preventScroll: true });
+}
+$('edit').onclick = () => go(0);
+$('newC').onclick = () => { S = {}; persist(); go(0); };
+
+// ---------- surat ----------
+let selaku = D.selaku || 'Wajib Pajak';
+function seg() { $('selakuSeg').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === selaku); b.setAttribute('aria-pressed', b.dataset.v === selaku); }); $('w_jab').hidden = $('w_wp').hidden = selaku === 'Wajib Pajak'; }
+$('selakuSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; selaku = b.dataset.v; seg(); });
+const DF = ['nama', 'npwp', 'jabatan', 'alamat', 'telp', 'tempat', 'wpNama', 'wpNpwp', 'wpAlamat', 'kpp', 'nop', 'nopAlamat'];
+function fillDoc() {
+  for (const k of DF) if (D[k] && !$('d_' + k).value) $('d_' + k).value = D[k];
+  $('d_nomor').value = S.nomor || ''; $('w_nomor').hidden = !!S.nomor;
+  if (!$('d_jp').value) $('d_jp').value = S.jp || (isPBB(S.jenis) ? 'PBB' : '');
+  if (!$('d_masa').value && S.tp) $('d_masa').value = 'Tahun Pajak ' + S.tp;
+  $('w_pbb').hidden = !isPBB(S.jenis);
+  const part = R && R.tiers && R.tiers[R.idx] && R.tiers[R.idx].bayar;
+  $('l_tglBayar').textContent = part ? 'Tanggal bayar ' + R.tiers[R.idx].bayar + '% sanksi' : SPTK.includes(S.pasal) ? 'Tanggal ' + sptWord() + ' dilaporkan' : 'Tanggal ' + pokokWord() + ' dilunasi';
+  $('d_tglBayar').value = part ? TODAY : (S.tglUtama && S.tglUtama >= PSA.P0 ? S.tglUtama : TODAY);
+  if (!$('d_tglSurat').value) $('d_tglSurat').value = TODAY;
+  seg();
+}
+function docRow() {
+  const g = k => $('d_' + k).value.trim();
+  for (const k of DF) D[k] = g(k); D.selaku = selaku; persist();
+  const part = R.tiers[R.idx] && R.tiers[R.idx].bayar, tb = $('d_tglBayar').value;
+  const row = { excelRow: 1, nama: g('nama'), npwp: g('npwp'), jabatan: g('jabatan'), alamat: g('alamat'), telp: g('telp'), selaku,
+    wpNama: g('wpNama'), wpNpwp: g('wpNpwp'), wpAlamat: g('wpAlamat'), noSurat: '', tempat: g('tempat'), tglSurat: $('d_tglSurat').value || TODAY,
+    kpp: g('kpp'), kppAlamat: '', jenis: S.jenis, nomor: S.nomor || g('nomor'), tglTerbit: S.tglTerbit, jenisPajak: g('jp'), masa: g('masa'),
+    pasal: S.pasal, sanksi: S.sanksi, pokok: null, tglUtama: part ? S.tglUtama : tb, tglSebagian: part ? tb : TODAY, statusSPT: '',
+    keberatan: S.keb || 'tidak', pps: !!S.pps, gugatan: $('d_gug').value, pctManual: null, nop: g('nop'), nopAlamat: g('nopAlamat'), alasan: '', uraian: '', lampiran: '' };
+  if (!row.nomor) return 'Isi nomor SKP/STP.';
+  for (const [k, n] of [['nama', 'nama'], ['npwp', 'NPWP/NIK'], ['alamat', 'alamat'], ['tempat', 'kota'], ['kpp', 'nama KPP'], ['masa', 'masa/tahun pajak']]) if (!g(k)) return 'Isi ' + n + ' dulu.';
+  if (selaku !== 'Wajib Pajak' && !row.wpNama) return 'Isi nama Wajib Pajak/perusahaan.';
+  const n = DocGen.normalizeRow(row);
+  if (n.err.length) return n.err[0];
+  return n;
+}
+async function makeDocs(which) {
+  $('docErr').textContent = '';
+  const row = docRow(); if (typeof row === 'string') { $('docErr').textContent = row; return; }
+  const btns = $('dlBox').querySelectorAll('button'); btns.forEach(b => b.disabled = true);
+  try {
+    await libs();
+    const b = DocGen.build(row);
+    if (which === 'all') {
+      const z = new JSZip(); for (const x of b.files) z.file(x.name, await docx.Packer.toBlob(x.doc));
+      await saveFile('Surat PSA ' + DocGen.safe(row.nomor) + '.zip', await z.generateAsync({ type: 'blob' }), $('docErr'));
+    } else {
+      const want = ['01', '02', '03'][+which], f = b.files.find(x => x.name.startsWith(want));
+      if (!f) $('docErr').textContent = 'Surat pernyataan tidak menggugat tidak dibuat karena gugatan sudah dicabut. Lampirkan surat pencabutannya.';
+      else await saveFile(f.name, await docx.Packer.toBlob(f.doc), $('docErr'));
+    }
+  } catch (e) { $('docErr').textContent = e.message || String(e); }
+  btns.forEach(b => b.disabled = false);
+}
+$('docForm').addEventListener('submit', e => { e.preventDefault(); makeDocs('all'); });
+$('dlBox').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b && b.type === 'button') makeDocs(b.dataset.f); });
+
+// ---------- unduhan & pustaka ----------
+const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', 'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js'];
+let libsP = null;
+function libs() {
+  if (!libsP) libsP = Promise.all(LIBS.map(src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Gagal memuat pustaka dari ' + src.split('/')[2] + '. Cek koneksi lalu coba lagi.')); document.head.appendChild(s); })));
+  return libsP.catch(e => { libsP = null; throw e; });
+}
+let dlCap;
+async function saveFile(filename, data, out) {
+  if (dlCap === undefined) { try { dlCap = window.claude && claude.use ? await claude.use('downloads') : null; } catch (e) { dlCap = null; } }
+  if (dlCap) {
+    try { await dlCap.save({ filename, data }); return true; }
+    catch (e) { const c = e && e.code; if (c === 'declined') return false; if (out) out.textContent = c === 'host_unavailable' ? 'Aplikasi ini tidak bisa menyimpan file. Buka halaman ini di browser.' : 'Unduhan tidak tersedia di tampilan ini (' + (c || 'error') + ').'; return false; }
+  }
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000); return true;
+}
+
+// ---------- Excel ----------
+const msg = (t, err) => { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); };
+$('dlTpl').addEventListener('click', () => {
+  const bin = atob($('tpl').textContent.trim()), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  saveFile('Template Permohonan PSA KEP-239.xlsx', new Blob([u]), $('msg'));
+});
+let ROWS = [];
+async function handle(file) {
+  if (!file) return; msg('Membaca ' + file.name + '…');
+  try {
+    await libs();
+    ROWS = DocGen.parseWorkbook(XLSX.read(await file.arrayBuffer(), { type: 'array' }), XLSX);
+    if (!ROWS.length) { msg('Tidak ada baris berisi Nomor SKP/STP di sheet "Isi Data".', true); $('out').hidden = true; return; }
+    msg(''); $('out').hidden = false; table();
+  } catch (e) { msg(e.message || String(e), true); }
+}
+function table() {
+  const ok = ROWS.filter(r => !r.err.length).length;
+  $('sumTxt').textContent = ROWS.length + ' baris · ' + ok + ' siap' + (ok < ROWS.length ? ' · ' + (ROWS.length - ok) + ' perlu dilengkapi' : '');
+  $('dlAll').disabled = !ok;
+  $('rowsT').tBodies[0].innerHTML = ROWS.map((r, i) => '<tr><td>' + r.excelRow + '</td><td>' + esc(r.selaku === 'Wajib Pajak' ? r.nama : r.wpNama || r.nama) + '</td><td>' + esc((PSA.JENIS_SHORT[r.jenis] || '?') + ' ' + r.nomor) + '<div class="w">' + esc(r.pasal && PSA.PASAL[r.pasal] ? PSA.PASAL[r.pasal].t : '') + '</div></td><td class="num">' + esc(r.sanksi != null && !isNaN(r.sanksi) ? PSA.rp0(r.sanksi) : '—') + '</td><td class="num"><b>' + (r.pct != null ? r.pct + '%' : '—') + '</b></td><td>' +
+    (r.err.length ? r.err.map(e => '<div class="e">' + esc(e) + '</div>').join('') : '<span class="ok">Siap</span>') + r.warn.map(w => '<div class="w">' + esc(w) + '</div>').join('') +
+    '</td><td>' + (r.err.length ? '' : '<button type="button" class="ghost" data-i="' + i + '">.zip</button>') + '</td></tr>').join('');
+}
+async function zipRows(list, name) {
+  await libs(); const z = new JSZip();
+  for (const r of list) { const b = DocGen.build(r), f = z.folder(b.folder.trim()); for (const x of b.files) f.file(x.name, await docx.Packer.toBlob(x.doc)); }
+  return saveFile(name, await z.generateAsync({ type: 'blob' }), $('msg'));
+}
+$('rowsT').addEventListener('click', async e => { const b = e.target.closest('button[data-i]'); if (!b) return; const r = ROWS[+b.dataset.i]; b.disabled = true; try { await zipRows([r], 'PSA ' + DocGen.safe(r.nomor) + '.zip'); } catch (er) { msg(er.message || String(er), true); } b.disabled = false; });
+$('dlAll').addEventListener('click', async () => { const b = $('dlAll'); b.disabled = true; try { await zipRows(ROWS.filter(r => !r.err.length), 'Dokumen PSA KEP-239 ' + TODAY + '.zip'); } catch (er) { msg(er.message || String(er), true); } b.disabled = false; });
+$('file').addEventListener('change', e => handle(e.target.files[0]));
+const dz = $('drop');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); handle(e.dataTransfer.files[0]); });
+if (location.hash === '#dokumen') $('bulkD').open = true;
+
+go(0);
+}
+</script>
+</body>
+</html>

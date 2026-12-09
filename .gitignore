@@ -1,0 +1,4 @@
+node_modules/
+template/lists.json
+__pycache__/
+.DS_Store

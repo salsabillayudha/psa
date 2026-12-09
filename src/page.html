@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek Potongan Sanksi Pajak</title>
+<meta name="claude:search" content="Alat tanya-jawab untuk Wajib Pajak mengecek berapa persen sanksi administratif pajak yang bisa dihapus atau dikurangi berdasarkan KEP-239/PJ/2026. Pengguna menjawab beberapa pertanyaan sederhana tentang surat STP atau SKP-nya, lalu melihat persentase potongan, syarat, dan batas tanggalnya, dan bisa langsung membuat surat permohonan serta surat pernyataan dalam format Word. Ada juga mode Excel untuk banyak ketetapan. Tampilan editorial putih dengan aksen merah.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient counter officer: one plain question at a time, no article numbers up front.
+   IDEA: the questions on a service-counter form, then a stamped answer slip.
+   PICTURE: the current question, large; at the end the answer slip with one big percentage and one deadline.
+   COLOUR and TYPE: white, ink, red for the live answer and progress, slate for later tiers; Source Serif 4 + Inter.
+   LAYOUT: one centred column, 680px, everything stacked; bulk Excel tucked at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eff2);--mute:light-dark(#56636c,#9db0bb);--red:light-dark(#e3120b,#ff5247);--slate:light-dark(#2e6f8e,#76b6d4);--pale:light-dark(#e3ecf0,#182a33);--hair:light-dark(#d3dce1,#2a3b44);--field:light-dark(#fff,#0c1418);--ok:light-dark(#1f7a4d,#5cc792)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.col{max-width:680px;margin:0 auto;padding:0 max(5vw,18px)}
+h1,h2,.serif{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+a{color:var(--slate)}.mute{color:var(--mute)}.small{font-size:14px}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:11px 22px;border-radius:3px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}button.link{background:none;border:0;color:var(--slate);padding:6px 0;min-height:40px;text-decoration:underline;font-weight:500}button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=text],input[type=date],select{width:100%;font:18px Inter,sans-serif;min-height:52px;padding:12px 14px;border:1.5px solid var(--hair);border-radius:3px;background:var(--field);color:var(--ink)}
+input:focus,select:focus{border-color:var(--ink);outline:none}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td,.stack td.num{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{padding-block:clamp(24px,4vw,44px) 18px;border-bottom:1px solid var(--ink)}
+.tab{display:inline-block;background:var(--red);color:#fff;font:600 13px Inter,sans-serif;padding:4px 9px;margin-bottom:14px}
+.top h1{font-size:clamp(30px,5.4vw,44px)}
+.lede{margin:10px 0 0;color:var(--mute);font-size:16px}
+</style>
+<header class="top"><div class="col">
+  <span class="tab">Program pengurangan sanksi · s.d. 30 Juni 2027</span>
+  <h1>Berapa sanksi pajak Anda yang bisa dihapus?</h1>
+  <p class="lede">Siapkan surat STP atau SKP Anda, lalu jawab beberapa pertanyaan singkat. Makin cepat syaratnya dipenuhi, makin besar potongannya.</p>
+</div></header>
+
+<style>
+.wiz{padding-block:28px 40px}
+.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin-bottom:22px}
+.bar{flex:1;height:4px;background:var(--hair)}.bar i{display:block;height:100%;background:var(--red);transition:width .25s}
+.q{font-size:clamp(26px,4.6vw,34px);margin-bottom:10px}.q:focus{outline:none}
+.hint{font-size:15px;color:var(--mute);margin:0 0 18px}
+.opts{display:grid;gap:10px;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--field);color:var(--ink);border:1.5px solid var(--hair);padding:14px 16px;min-height:56px;font-weight:600}
+.opt small{display:block;font-weight:400;font-size:14px;color:var(--mute);margin-top:2px}
+.opt:hover{border-color:var(--ink)}.opt.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--red)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px}
+.err{color:var(--red);font-size:15px;margin:8px 0 0;min-height:1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:14px;background:var(--pale);padding:4px 9px;border-radius:3px}
+.rp{position:relative}.rp span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:18px}.rp input{padding-left:46px}
+</style>
+<main class="col wiz" id="wiz" aria-live="polite">
+  <div class="prog" id="prog"><span id="progT"></span><div class="bar"><i id="progB"></i></div></div>
+  <form id="stepF" novalidate></form>
+</main>
+
+<style>
+.res{padding-block:6px 40px}
+.kick{font-size:14px;font-weight:600;color:var(--mute);border-top:6px solid var(--ink);padding-top:12px}
+.head{font-size:clamp(28px,5vw,38px);margin:8px 0 2px}
+.big{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(96px,24vw,156px);line-height:.9;letter-spacing:-.02em;color:var(--red);margin:6px 0 8px}
+.big.zero{color:var(--mute)}
+.sum{font-size:18px;margin:0 0 18px}.sum b{white-space:nowrap}
+.must{border-left:5px solid var(--red);background:var(--pale);padding:14px 18px;font-size:19px;line-height:1.45;margin-bottom:24px}
+.must small{display:block;font-size:15px;color:var(--mute);margin-top:6px}
+.res h2{font-size:23px;margin:26px 0 10px}
+.ladder{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.ladder li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);font-size:16px}
+.ladder b{font-family:"Source Serif 4",Georgia,serif;font-size:24px;text-align:right}
+.ladder li.on b,.ladder li.on span{color:var(--red)}.ladder li.on span::after{content:" ← Anda di sini";font-weight:600;font-size:14px}
+.ladder li.off{color:var(--mute)}
+.todo{counter-reset:t;list-style:none;margin:0;padding:0}
+.todo li{counter-increment:t;position:relative;padding:0 0 16px 44px;font-size:16px}
+.todo li::before{content:counter(t);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;display:grid;place-items:center}
+.todo li button{margin-top:8px}
+.also{font-size:15px;color:var(--mute);padding-left:20px;margin:0}.also li{margin-bottom:4px}
+.again{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+details.more{margin-top:22px;font-size:14px;color:var(--mute)}details.more summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+</style>
+<section class="col res" id="res" hidden aria-live="polite">
+  <div class="kick">Hasil perkiraan</div>
+  <h2 class="head" id="rHead"></h2>
+  <div class="big" id="rBig"></div>
+  <p class="sum" id="rSum"></p>
+  <div class="must" id="rMust"></div>
+  <div id="rLadW"><h2>Kalau terlambat</h2><ul class="ladder" id="rLad"></ul></div>
+  <div id="rTodoW"><h2>Langkah berikutnya</h2><ol class="todo" id="rTodo"></ol></div>
+  <h2>Pastikan juga</h2>
+  <ul class="also">
+    <li>Anda tidak sedang mengajukan gugatan atau upaya hukum lain atas surat ini (atau sudah dicabut).</li>
+    <li>Yang dikurangi hanya sanksi yang belum dibayar.</li>
+    <li>Permohonan paling banyak 2 kali per surat (denda PBB 1 kali), paling lambat 1 Oktober 2028.</li>
+  </ul>
+  <details class="more"><summary>Dasar hukum dan catatan</summary><div id="rMore"></div></details>
+  <div class="again"><button type="button" class="ghost" id="edit">Ubah jawaban</button><button type="button" class="ghost" id="newC">Cek surat lain</button></div>
+</section>
+
+<style>
+.docf{background:var(--pale);padding-block:30px 36px}
+.docf h2{font-size:clamp(24px,4vw,30px);margin-bottom:6px}
+.fld{margin-bottom:14px}.fld label{display:block;font-weight:600;font-size:15px;margin-bottom:5px}.fld .h{font-size:13px;color:var(--mute);margin-top:4px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.seg button{background:var(--field);color:var(--ink);border-color:var(--hair);font-weight:600}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dl{display:grid;gap:8px;margin-top:8px}.dl button{width:100%;justify-content:flex-start;text-align:left}
+.dl .main{background:var(--red);border-color:var(--red);color:#fff}
+.ok{color:var(--ok);font-weight:600}
+</style>
+<section class="docf" id="docf" hidden><div class="col">
+  <h2>Buat suratnya otomatis</h2>
+  <p class="hint">Isi data penandatangan. Hasilnya surat permohonan dan dua surat pernyataan (format Word), tinggal dicetak dan ditandatangani. Kedua surat pernyataan ditandatangani di atas meterai Rp10.000.</p>
+  <form id="docForm" novalidate>
+    <div class="fld"><label>Yang menandatangani</label>
+      <div class="seg" id="selakuSeg" role="radiogroup"><button type="button" data-v="Wajib Pajak">Saya sendiri</button><button type="button" data-v="Wakil">Pengurus perusahaan</button><button type="button" data-v="Kuasa">Kuasa</button></div></div>
+    <div class="g2">
+      <div class="fld"><label for="d_nama">Nama lengkap</label><input type="text" id="d_nama" autocomplete="name"></div>
+      <div class="fld"><label for="d_npwp">NPWP/NIK</label><input type="text" id="d_npwp" inputmode="numeric"></div>
+    </div>
+    <div class="fld" id="w_jab" hidden><label for="d_jabatan">Jabatan</label><input type="text" id="d_jabatan" placeholder="mis. Direktur"></div>
+    <div class="fld"><label for="d_alamat">Alamat</label><input type="text" id="d_alamat" autocomplete="street-address"></div>
+    <div class="g2">
+      <div class="fld"><label for="d_telp">Nomor HP/telepon</label><input type="text" id="d_telp" inputmode="tel" autocomplete="tel"></div>
+      <div class="fld"><label for="d_tempat">Kota tempat tanda tangan</label><input type="text" id="d_tempat" placeholder="Jakarta"></div>
+    </div>
+    <div id="w_wp" hidden>
+      <div class="g2">
+        <div class="fld"><label for="d_wpNama">Nama Wajib Pajak/perusahaan</label><input type="text" id="d_wpNama"></div>
+        <div class="fld"><label for="d_wpNpwp">NPWP Wajib Pajak</label><input type="text" id="d_wpNpwp" inputmode="numeric"></div>
+      </div>
+      <div class="fld"><label for="d_wpAlamat">Alamat Wajib Pajak</label><input type="text" id="d_wpAlamat"></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label for="d_kpp">KPP tempat terdaftar</label><input type="text" id="d_kpp" placeholder="Pratama Jakarta …"></div>
+      <div class="fld"><label for="d_masa">Masa/Tahun pajak di surat</label><input type="text" id="d_masa" placeholder="Masa Pajak Agustus 2026"></div>
+    </div>
+    <div class="g2">
+      <div class="fld" id="w_nomor"><label for="d_nomor">Nomor SKP/STP</label><input type="text" id="d_nomor" inputmode="numeric"></div>
+      <div class="fld"><label for="d_jp">Jenis pajak</label><input type="text" id="d_jp" placeholder="mis. PPN, PPh Badan"></div>
+    </div>
+    <div id="w_pbb" hidden class="g2">
+      <div class="fld"><label for="d_nop">NOP</label><input type="text" id="d_nop"></div>
+      <div class="fld"><label for="d_nopAlamat">Alamat objek pajak</label><input type="text" id="d_nopAlamat"></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label for="d_tglBayar" id="l_tglBayar">Tanggal bayar</label><input type="date" id="d_tglBayar"><div class="h">Dipakai di alasan permohonan. Ajukan setelah pembayaran ini selesai.</div></div>
+      <div class="fld"><label for="d_tglSurat">Tanggal surat</label><input type="date" id="d_tglSurat"></div>
+    </div>
+    <div class="fld"><label for="d_gug">Gugatan atau upaya hukum atas surat ini</label><select id="d_gug"><option value="tidak">Tidak pernah mengajukan</option><option value="dicabut">Pernah, sudah dicabut</option></select></div>
+    <p class="err" id="docErr"></p>
+    <div class="dl" id="dlBox">
+      <button type="submit" class="main" data-f="all">Unduh ketiga surat (.zip)</button>
+      <button type="button" class="ghost" data-f="0">Surat permohonan (.docx)</button>
+      <button type="button" class="ghost" data-f="1">Surat pernyataan tidak menggugat (.docx)</button>
+      <button type="button" class="ghost" data-f="2">Surat pernyataan kekhilafan (.docx)</button>
+    </div>
+    <p class="small mute" style="margin-top:12px">Di Coretax, surat permohonan dibuat oleh sistem. Yang diunggah di menu Dokumen adalah kedua surat pernyataan. File surat permohonan dipakai jika mengajukan langsung ke KPP.</p>
+  </form>
+</div></section>
+
+<style>
+.bulk{border-top:1px solid var(--ink);padding-block:26px 10px}
+.bulk summary{cursor:pointer;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:22px;min-height:44px;line-height:1.25}
+.bulk summary small{display:block;font:400 14px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.steps{display:grid;gap:18px;margin:16px 0 20px}.step{border-top:2px solid var(--ink);padding-top:10px}.step b.n{font-family:"Source Serif 4",Georgia,serif;font-size:26px;color:var(--red);margin-right:8px}
+.drop{display:flex;flex-direction:column;gap:6px;border:2px dashed var(--mute);padding:16px;cursor:pointer;margin-top:8px}.drop.over{border-color:var(--red)}.drop input{max-width:100%;font-size:14px}
+.rows{width:100%;border-collapse:collapse;font-size:14px}.rows th,.rows td{padding:8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}.rows th{font-size:13px;color:var(--mute);font-weight:500}
+.rows td.num{text-align:right;white-space:nowrap}.rows .e{color:var(--red);font-size:13px}.rows .w{color:var(--mute);font-size:13px}.rows button{min-height:38px;padding:6px 12px;font-size:13px}
+.msg{font-size:14px;margin:8px 0 0}.msg.err{color:var(--red)}
+</style>
+<section class="col bulk" id="dokumen"><details id="bulkD">
+  <summary>Banyak SKP/STP sekaligus? Pakai Excel <small>untuk konsultan atau bagian pajak perusahaan</small></summary>
+  <div class="steps">
+    <div class="step"><b class="n">1</b><b>Unduh template</b><p class="small mute">Satu baris untuk satu SKP/STP. Ada sheet petunjuk dan baris contoh.</p><button type="button" id="dlTpl">Unduh template .xlsx</button></div>
+    <div class="step"><b class="n">2</b><b>Unggah yang sudah diisi</b><label class="drop" id="drop"><span class="small">Pilih atau seret file .xlsx ke sini</span><input type="file" id="file" accept=".xlsx,.xls"></label><p class="msg" id="msg"></p></div>
+  </div>
+  <div id="out" hidden>
+    <p><b id="sumTxt"></b></p><button type="button" id="dlAll">Unduh semua dokumen (.zip)</button>
+    <div class="scroll" style="margin-top:14px"><table class="rows stack" id="rowsT"><thead><tr><th>Baris</th><th>Wajib Pajak</th><th>Ketetapan</th><th>Sanksi</th><th>Potongan</th><th>Status</th><th>Unduh</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</details></section>
+
+<style>.foot{font-size:13px;color:var(--mute);padding-block:24px 40px}.foot p{margin:0 0 8px}</style>
+<footer class="col foot">
+  <p>Dasar: PMK 118 Tahun 2024 s.t.d.d. PMK 71 Tahun 2026 dan KEP-239/PJ/2026. Ini perkiraan; besaran final ditetapkan dalam surat keputusan Direktur Jenderal Pajak. Batas "1 bulan" dihitung sampai tanggal yang sama di bulan berikutnya, jadi amannya bayar sebelum hari terakhir.</p>
+  <p>Jawaban dan file yang diunggah hanya diproses di perangkat Anda.</p>
+</footer>
+
+<script type="text/plain" id="tpl">__TPL_B64__</script>
+<script>
+__ENGINE__
+</script>
+<script>
+__DOCGEN__
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const nw = new Date(), TODAY = nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate());
+const KEY = 'psa239-wiz-v1';
+const num = s => { const n = Number(String(s || '').replace(/[^\d]/g, '')); return isNaN(n) ? 0 : n; };
+const fmt = n => n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+const isPBB = j => j === 'SKP_PBB' || j === 'STP_PBB';
+const SPTK = ['p7', 'p8', 'p9'];
+let S = {}, D = {};
+try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; S = o.S || {}; D = o.D || {}; } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ S, D })); } catch (e) {} };
+
+const JENIS_OPT = [
+  ['STP', 'STP · Surat Tagihan Pajak', 'Biasanya karena telat lapor, telat bayar, atau faktur pajak'],
+  ['SKPKB', 'SKPKB · Surat Ketetapan Pajak Kurang Bayar', 'Hasil pemeriksaan'],
+  ['SKPKBT', 'SKPKBT · Surat Ketetapan Pajak Kurang Bayar Tambahan', 'Ketetapan tambahan setelah SKPKB'],
+  ['SKP_PBB', 'SKP PBB', 'Ketetapan Pajak Bumi dan Bangunan'],
+  ['STP_PBB', 'STP PBB', 'Tagihan denda PBB yang terlambat dibayar']];
+const needKeb = () => PSA.SKP_PASAL.includes(S.pasal) || PSA.P19.includes(S.pasal);
+const nya = w => w + (/[A-Z]$/.test(w) ? '-nya' : 'nya');
+const pokokWord = () => S.keb === 'diajukan' && PSA.P19.includes(S.pasal) ? 'utang pajak' : isPBB(S.jenis) ? 'pokok PBB' : 'pokok pajak';
+
+function flow() {
+  const f = ['nomor']; if (!S.jenisAuto) f.push('jenis');
+  f.push('terbit'); if (!isPBB(S.jenis)) f.push('sebab');
+  if (S.pasal === 'excl' || S.pasal === 'other') return f;
+  f.push('nilai');
+  if (needKeb()) f.push('keb');
+  if (S.keb === 'diajukan' && PSA.SKP_PASAL.includes(S.pasal)) return f;
+  if (S.pasal === 'pbb11' && S.keb === 'diajukan') return f;
+  if (S.pasal !== 'p14_4') { f.push('bayar'); if (S.status === 'post') f.push('tgl'); }
+  return f;
+}
+const opt = (v, t, s, on) => '<button type="button" class="opt' + (on ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</button>';
+const sptWord = () => S.pasal === 'p8' ? 'pembetulan SPT' : 'SPT';
+
+const STEPS = {
+  nomor: {
+    q: () => 'Berapa nomor surat STP atau SKP Anda?',
+    h: () => 'Ada di bagian atas surat, contohnya 00012/107/25/011/26.',
+    body: () => '<input type="text" id="in" inputmode="numeric" placeholder="00012/107/25/011/26" value="' + esc(S.nomor || '') + '"><div class="chips" id="det"></div><button type="button" class="link" id="skip">Tidak punya nomornya? Lewati</button>',
+    init: () => { const f = () => { const p = PSA.parseNomor($('in').value); $('det').innerHTML = p.ok && p.jenis ? ['Terbaca: ' + (PSA.JENIS_SHORT[p.jenis] || p.jenis), p.jenisPajak, 'tahun pajak ' + p.tahunPajak].filter(Boolean).map(x => '<span class="chip">' + esc(x) + '</span>').join('') : ''; }; $('in').addEventListener('input', f); f(); $('skip').onclick = () => { $('in').value = ''; next(); }; },
+    read: () => {
+      S.nomor = $('in').value.trim(); const p = PSA.parseNomor(S.nomor);
+      if (S.nomor && !p.ok) { S.jenisAuto = false; return true; }
+      if (p.ok && ['STP', 'SKPKB', 'SKPKBT'].includes(p.jenis) && !S.forceJenis) { if (S.jenis !== p.jenis) { S.pasal = ''; S.pps = false; } S.jenis = p.jenis; S.jenisAuto = true; }
+      else S.jenisAuto = false;
+      if (p.ok) { S.tp = p.tahunPajak; S.jp = p.jenisPajak || ''; }
+      return true;
+    }
+  },
+  jenis: {
+    q: () => 'Surat yang Anda terima jenisnya apa?', h: () => 'Lihat judul di bagian atas surat.',
+    body: () => '<div class="opts">' + JENIS_OPT.map(o => opt(o[0], o[1], o[2], S.jenis === o[0])).join('') + '</div>',
+    pick: v => { if (S.jenis !== v) { S.pasal = ''; S.pps = false; } S.jenis = v; if (v === 'SKP_PBB') S.pasal = 'pbb10'; if (v === 'STP_PBB') S.pasal = 'pbb11'; },
+    read: () => !!S.jenis || 'Pilih salah satu.'
+  },
+  terbit: {
+    q: () => 'Tanggal berapa surat itu terbit?', h: () => 'Tanggal yang tertulis di surat, biasanya di dekat nomornya.',
+    body: () => '<input type="date" id="in" value="' + esc(S.tglTerbit || '') + '">',
+    read: () => { const v = $('in').value; if (!PSA.validDate(v)) return 'Isi tanggalnya dulu.'; if (v > TODAY) return 'Tanggal terbit tidak boleh setelah hari ini.'; S.tglTerbit = v; return true; }
+  },
+  sebab: {
+    q: () => 'Sanksinya karena apa?', h: () => 'Cocokkan dengan pasal yang tertulis di surat (bagian dasar penagihan atau perhitungan sanksi).',
+    body: () => {
+      let ks = Object.keys(PSA.PASAL).filter(k => PSA.PASAL[k].j.includes(S.jenis) && k !== 'other');
+      let h = ks.map(k => opt(k, PSA.PASAL[k].t, PSA.PASAL[k].s, S.pasal === k && !S.pps)).join('');
+      if (S.jenis === 'SKPKB' || S.jenis === 'SKPKBT') { const k = S.jenis === 'SKPKB' ? 'p13_2' : 'p15_2'; h += opt('pps:' + k, 'Terkait Program Pengungkapan Sukarela (PPS)', 'Harta yang kurang diungkap · ' + PSA.PASAL[k].s, S.pps); }
+      h += opt('other', PSA.PASAL.other.t, '', S.pasal === 'other');
+      return '<div class="opts">' + h + '</div><button type="button" class="link" id="chg">Bukan ' + esc(PSA.JENIS_SHORT[S.jenis] || '') + '? Ganti jenis surat</button>';
+    },
+    init: () => { $('chg').onclick = () => { S.forceJenis = true; S.jenisAuto = false; go(flow().indexOf('jenis')); }; },
+    pick: v => { if (v.startsWith('pps:')) { S.pasal = v.slice(4); S.pps = true; } else { S.pasal = v; S.pps = false; } },
+    read: () => !!S.pasal || 'Pilih salah satu.'
+  },
+  nilai: {
+    q: () => 'Berapa sanksi yang belum dibayar?', h: () => 'Jumlah bunga, denda, atau kenaikan di surat. Kalau sebagian sudah dibayar, isi sisanya saja.',
+    body: () => '<div class="rp"><span>Rp</span><input type="text" id="in" inputmode="numeric" placeholder="0" value="' + esc(fmt(S.sanksi)) + '"></div>',
+    init: () => { $('in').addEventListener('input', e => { const c = e.target, n = num(c.value); c.value = fmt(n); }); },
+    read: () => { const n = num($('in').value); if (!n) return 'Isi nilai sanksinya.'; S.sanksi = n; return true; }
+  },
+  keb: {
+    q: () => PSA.SKP_PASAL.includes(S.pasal) ? 'Apakah Anda mengajukan keberatan atas ' + PSA.JENIS_SHORT[S.jenis] + ' ini?' : S.pasal === 'pbb11' ? 'Apakah SKP PBB-nya diajukan keberatan?' : 'Apakah SKP yang terlambat dilunasi itu diajukan keberatan?',
+    h: () => '',
+    body: () => '<div class="opts">' + (PSA.SKP_PASAL.includes(S.pasal)
+      ? opt('tidak', 'Tidak', '', S.keb === 'tidak') + opt('diajukan', 'Ya', 'Keberatan masih diproses atau sudah diputus', S.keb === 'diajukan') + opt('dicabut', 'Ya, tapi sudah dicabut', '', S.keb === 'dicabut')
+      : opt('tidak', 'Tidak', '', S.keb === 'tidak') + opt('diajukan', 'Ya', '', S.keb === 'diajukan')) + '</div>',
+    pick: v => { S.keb = v; }, read: () => !!S.keb || 'Pilih salah satu.'
+  },
+  bayar: {
+    q: () => SPTK.includes(S.pasal) ? (S.pasal === 'p8' ? 'Kapan pembetulan SPT dilaporkan dan kurang bayarnya disetor?' : S.pasal === 'p9' ? 'Kapan SPT dilaporkan dan pajaknya disetor?' : 'Kapan SPT-nya dilaporkan?') : 'Apakah ' + nya(pokokWord()) + ' sudah lunas?',
+    h: () => SPTK.includes(S.pasal) ? 'Tanggal 8 Oktober 2026 adalah awal program.' : 'Yang dimaksud pokok adalah pajak terutang di surat, di luar sanksinya. Tanggal 8 Oktober 2026 adalah awal program.',
+    body: () => {
+      const preOk = !(S.tglTerbit >= PSA.P0 && (PSA.SKP_PASAL.includes(S.pasal) || S.pasal === 'p14_3'));
+      const spt = SPTK.includes(S.pasal);
+      return '<div class="opts">' + (preOk ? opt('pre', spt ? 'Sebelum 8 Oktober 2026' : 'Sudah lunas sebelum 8 Oktober 2026', '', S.status === 'pre') : '') +
+        opt('post', spt ? 'Pada atau setelah 8 Oktober 2026' : 'Sudah lunas pada atau setelah 8 Oktober 2026', '', S.status === 'post') +
+        opt('belum', spt ? 'Belum dilaporkan' : 'Belum lunas', '', S.status === 'belum') + '</div>';
+    },
+    pick: v => { S.status = v; },
+    read: () => { if (!S.status) return 'Pilih salah satu.'; if (S.status === 'pre') S.tglUtama = '2026-10-01'; if (S.status === 'belum') S.tglUtama = TODAY; return true; }
+  },
+  tgl: {
+    q: () => SPTK.includes(S.pasal) ? 'Tanggal berapa ' + sptWord() + ' itu dilaporkan?' : 'Tanggal berapa ' + pokokWord() + ' dilunasi?',
+    h: () => '', body: () => '<input type="date" id="in" value="' + esc(S.status === 'post' && S.tglUtama >= PSA.P0 ? S.tglUtama : '') + '">',
+    read: () => { const v = $('in').value; if (!PSA.validDate(v)) return 'Isi tanggalnya dulu.'; if (v < PSA.P0) return 'Kalau sebelum 8 Oktober 2026, kembali dan pilih jawaban "sebelum 8 Oktober 2026".'; S.tglUtama = v; return true; }
+  }
+};
+
+let cur = 0;
+function go(i) {
+  const f = flow(); cur = Math.max(0, i);
+  if (cur >= f.length) return result();
+  $('res').hidden = true; $('docf').hidden = true; $('wiz').hidden = false;
+  const id = f[cur], st = STEPS[id], tot = f.length + 1;
+  $('progT').textContent = 'Pertanyaan ' + (cur + 1) + ' dari ' + (f.length);
+  $('progB').style.width = Math.round(cur / tot * 100) + '%';
+  const h = st.h();
+  $('stepF').innerHTML = '<h2 class="q" tabindex="-1" id="qh">' + esc(st.q()) + '</h2>' + (h ? '<p class="hint">' + esc(h) + '</p>' : '') + st.body() +
+    '<p class="err" id="er" role="alert"></p><div class="nav">' + (cur ? '<button type="button" class="ghost" id="back">Kembali</button>' : '<span></span>') + (st.pick ? '' : '<button type="submit">Lanjut</button>') + '</div>';
+  if (st.init) st.init();
+  if (st.pick) $('stepF').querySelectorAll('.opt').forEach(b => b.onclick = () => { st.pick(b.dataset.v); persist(); next(); });
+  if ($('back')) $('back').onclick = () => go(cur - 1);
+  const inp = $('in'); (inp && !matchMedia('(pointer:coarse)').matches ? inp : $('qh')).focus({ preventScroll: true });
+  if ($('wiz').getBoundingClientRect().top < 0) $('wiz').scrollIntoView();
+}
+function next() {
+  const f = flow(), st = STEPS[f[cur]], ok = st.read();
+  if (ok !== true) { $('er').textContent = ok; return; }
+  persist(); go(cur + 1);
+}
+$('stepF').addEventListener('submit', e => { e.preventDefault(); next(); });
+
+// ---------- hasil ----------
+let R = null;
+function inputs() {
+  return { jenis: S.jenis, pasal: S.pasal, tglTerbit: S.tglTerbit, tglUtama: S.tglUtama || TODAY, tglSebagian: TODAY, keberatan: S.keb || 'tidak', gugatan: 'tidak', pps: !!S.pps, sebelumnya: 0, sanksi: S.sanksi || 0, statusSPT: '' };
+}
+function deadline(s) { return PSA.hari(s) + ', ' + PSA.tgl(s); }
+function result() {
+  const r = PSA.compute(inputs()); R = r;
+  $('wiz').hidden = true; $('res').hidden = false;
+  const big = $('rBig'), Sx = S.sanksi || 0;
+  big.classList.toggle('zero', !r.pct);
+  const t = r.tiers && r.tiers[r.idx], part = t && t.bayar, done = S.status === 'post' && r.ev < TODAY;
+  if (r.status === 'no' || (r.status !== 'ok' && r.status !== 'blocked' && !t)) {
+    $('rHead').textContent = r.status === 'late' ? 'Waktunya sudah lewat' : 'Sanksi ini tidak bisa dikurangi lewat program ini';
+    big.textContent = '0%'; $('rSum').textContent = '';
+    const why = S.keb === 'diajukan' && PSA.SKP_PASAL.includes(S.pasal) ? 'Sanksi dalam SKP yang diajukan keberatan tidak bisa dimohonkan pengurangannya. Kalau nanti terbit STP bunga karena telat melunasi SKP itu (Pasal 19 ayat (1)), STP tersebut bisa dicek di sini.' : r.reason || '';
+    $('rMust').innerHTML = esc(why) + (S.pasal === 'other' || S.pasal === 'p14_3' || r.status === 'late' ? '<small>Masih bisa mengajukan permohonan pengurangan sanksi biasa ke KPP (Pasal 36 ayat (1) huruf a UU KUP), tetapi tanpa besaran pasti.</small>' : '');
+    $('rLadW').hidden = !(r.tiers && r.tiers.length); $('rTodoW').hidden = true; $('docf').hidden = true;
+  } else {
+    $('rHead').textContent = r.pct === 100 ? 'Sanksi Anda bisa dihapus seluruhnya' : 'Sanksi Anda bisa dikurangi ' + r.pct + '%';
+    big.textContent = r.pct + '%';
+    const pay = Sx - r.kurang;
+    $('rSum').innerHTML = 'Dari sanksi <b>' + PSA.rp0(Sx) + '</b>, ' + (pay ? (part ? 'cukup bayar' : 'yang tetap dibayar') + ' <b>' + PSA.rp0(pay) + '</b>.' : 'tidak ada yang perlu dibayar.');
+    let must;
+    const what = part ? 'bayar ' + t.bayar + '% dari sanksi, yaitu <b>' + PSA.rp0(Math.round(Sx * t.bayar) / 100) + '</b>,' :
+      S.pasal === 'p7' ? 'laporkan SPT-nya' : S.pasal === 'p8' ? 'laporkan pembetulan SPT dan setor kurang bayarnya' : S.pasal === 'p9' ? 'laporkan SPT dan setor pajaknya' : 'lunasi ' + nya(pokokWord());
+    if (done) must = (SPTK.includes(S.pasal) ? PSA.cap1(sptWord()) + ' Anda dilaporkan ' : PSA.cap1(pokokWord()) + ' Anda dilunasi ') + PSA.tgl(r.ev) + ', jadi sudah masuk potongan ' + r.pct + '%.' + '<small>Tinggal ajukan permohonannya.</small>';
+    else must = 'Syaratnya: ' + what + ' paling lambat <b>' + deadline(t.to) + '</b>.' + (part ? '<small>' + (SPTK.includes(S.pasal) ? 'SPT dilaporkan sebelum 8 Oktober 2026, jadi skemanya' : S.pasal === 'p14_4' ? 'Untuk denda faktur pajak, skemanya' : PSA.cap1(pokokWord()) + ' sudah lunas sebelum 8 Oktober 2026, jadi skemanya') + ' bayar sebagian sanksi. Sisanya dihapus.</small>' : '');
+    if (r.blockers.length) must += '<small>' + r.blockers.map(esc).join(' ') + '</small>';
+    $('rMust').innerHTML = must;
+    $('rLadW').hidden = done;
+    const todo = [];
+    if (!done) todo.push(part ? 'Bayar ' + PSA.rp0(Math.round(Sx * t.bayar) / 100) + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>.' :
+      SPTK.includes(S.pasal) ? PSA.cap1(what) + ' paling lambat ' + PSA.tglS(t.to) + '.' : 'Lunasi ' + pokokWord() + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>. Pembayaran dihitung ke pokok lebih dulu.');
+    todo.push('Siapkan dua surat pernyataan bermeterai Rp10.000.<br><button type="button" id="mk">Buat suratnya otomatis</button>');
+    todo.push('Ajukan permohonan di Coretax: <i>Layanan WP → Buat Permohonan Layanan Administrasi → AS.26-03</i>, unggah kedua surat pernyataan, lalu tanda tangani. Bisa juga langsung ke KPP. Paling lambat ' + PSA.tgl(PSA.DEADLINE) + '.');
+    $('rTodo').innerHTML = todo.map(x => '<li>' + x + '</li>').join(''); $('rTodoW').hidden = false;
+    $('mk').onclick = () => { $('docf').hidden = false; fillDoc(); $('docf').scrollIntoView({ behavior: 'smooth' }); };
+  }
+  if (r.tiers && r.tiers.length) {
+    const L = r.tiers.map((x, i) => '<li class="' + (i === r.idx ? 'on' : x.to < TODAY ? 'off' : '') + '"><b>' + x.pct + '%</b><span>' + (x.bayar ? 'Bayar ' + x.bayar + '% sanksi, ' : '') + (i === 0 ? 'sampai ' + PSA.tglS(x.to) : PSA.tglS(x.from) + ' – ' + PSA.tglS(x.to)) + '</span></li>');
+    L.push('<li class="off"><b>0%</b><span>Setelah ' + PSA.tglS(r.tiers[r.tiers.length - 1].to) + ', tidak ada potongan</span></li>');
+    $('rLad').innerHTML = L.join('');
+  }
+  $('rMore').innerHTML = (r.dasar ? '<p>KEP-239/PJ/2026 ' + esc(r.dasar) + '. Jenis sanksi: ' + esc(PSA.PASAL[S.pasal] ? PSA.PASAL[S.pasal].s : '') + '.</p>' : '') + (r.notes || []).map(n => '<p>' + esc(n) + '</p>').join('');
+  $('res').scrollIntoView(); $('rHead').setAttribute('tabindex', '-1'); $('rHead').focus({ preventScroll: true });
+}
+$('edit').onclick = () => go(0);
+$('newC').onclick = () => { S = {}; persist(); go(0); };
+
+// ---------- surat ----------
+let selaku = D.selaku || 'Wajib Pajak';
+function seg() { $('selakuSeg').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === selaku); b.setAttribute('aria-pressed', b.dataset.v === selaku); }); $('w_jab').hidden = $('w_wp').hidden = selaku === 'Wajib Pajak'; }
+$('selakuSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; selaku = b.dataset.v; seg(); });
+const DF = ['nama', 'npwp', 'jabatan', 'alamat', 'telp', 'tempat', 'wpNama', 'wpNpwp', 'wpAlamat', 'kpp', 'nop', 'nopAlamat'];
+function fillDoc() {
+  for (const k of DF) if (D[k] && !$('d_' + k).value) $('d_' + k).value = D[k];
+  $('d_nomor').value = S.nomor || ''; $('w_nomor').hidden = !!S.nomor;
+  if (!$('d_jp').value) $('d_jp').value = S.jp || (isPBB(S.jenis) ? 'PBB' : '');
+  if (!$('d_masa').value && S.tp) $('d_masa').value = 'Tahun Pajak ' + S.tp;
+  $('w_pbb').hidden = !isPBB(S.jenis);
+  const part = R && R.tiers && R.tiers[R.idx] && R.tiers[R.idx].bayar;
+  $('l_tglBayar').textContent = part ? 'Tanggal bayar ' + R.tiers[R.idx].bayar + '% sanksi' : SPTK.includes(S.pasal) ? 'Tanggal ' + sptWord() + ' dilaporkan' : 'Tanggal ' + pokokWord() + ' dilunasi';
+  $('d_tglBayar').value = part ? TODAY : (S.tglUtama && S.tglUtama >= PSA.P0 ? S.tglUtama : TODAY);
+  if (!$('d_tglSurat').value) $('d_tglSurat').value = TODAY;
+  seg();
+}
+function docRow() {
+  const g = k => $('d_' + k).value.trim();
+  for (const k of DF) D[k] = g(k); D.selaku = selaku; persist();
+  const part = R.tiers[R.idx] && R.tiers[R.idx].bayar, tb = $('d_tglBayar').value;
+  const row = { excelRow: 1, nama: g('nama'), npwp: g('npwp'), jabatan: g('jabatan'), alamat: g('alamat'), telp: g('telp'), selaku,
+    wpNama: g('wpNama'), wpNpwp: g('wpNpwp'), wpAlamat: g('wpAlamat'), noSurat: '', tempat: g('tempat'), tglSurat: $('d_tglSurat').value || TODAY,
+    kpp: g('kpp'), kppAlamat: '', jenis: S.jenis, nomor: S.nomor || g('nomor'), tglTerbit: S.tglTerbit, jenisPajak: g('jp'), masa: g('masa'),
+    pasal: S.pasal, sanksi: S.sanksi, pokok: null, tglUtama: part ? S.tglUtama : tb, tglSebagian: part ? tb : TODAY, statusSPT: '',
+    keberatan: S.keb || 'tidak', pps: !!S.pps, gugatan: $('d_gug').value, pctManual: null, nop: g('nop'), nopAlamat: g('nopAlamat'), alasan: '', uraian: '', lampiran: '' };
+  if (!row.nomor) return 'Isi nomor SKP/STP.';
+  for (const [k, n] of [['nama', 'nama'], ['npwp', 'NPWP/NIK'], ['alamat', 'alamat'], ['tempat', 'kota'], ['kpp', 'nama KPP'], ['masa', 'masa/tahun pajak']]) if (!g(k)) return 'Isi ' + n + ' dulu.';
+  if (selaku !== 'Wajib Pajak' && !row.wpNama) return 'Isi nama Wajib Pajak/perusahaan.';
+  const n = DocGen.normalizeRow(row);
+  if (n.err.length) return n.err[0];
+  return n;
+}
+async function makeDocs(which) {
+  $('docErr').textContent = '';
+  const row = docRow(); if (typeof row === 'string') { $('docErr').textContent = row; return; }
+  const btns = $('dlBox').querySelectorAll('button'); btns.forEach(b => b.disabled = true);
+  try {
+    await libs();
+    const b = DocGen.build(row);
+    if (which === 'all') {
+      const z = new JSZip(); for (const x of b.files) z.file(x.name, await docx.Packer.toBlob(x.doc));
+      await saveFile('Surat PSA ' + DocGen.safe(row.nomor) + '.zip', await z.generateAsync({ type: 'blob' }), $('docErr'));
+    } else {
+      const want = ['01', '02', '03'][+which], f = b.files.find(x => x.name.startsWith(want));
+      if (!f) $('docErr').textContent = 'Surat pernyataan tidak menggugat tidak dibuat karena gugatan sudah dicabut. Lampirkan surat pencabutannya.';
+      else await saveFile(f.name, await docx.Packer.toBlob(f.doc), $('docErr'));
+    }
+  } catch (e) { $('docErr').textContent = e.message || String(e); }
+  btns.forEach(b => b.disabled = false);
+}
+$('docForm').addEventListener('submit', e => { e.preventDefault(); makeDocs('all'); });
+$('dlBox').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b && b.type === 'button') makeDocs(b.dataset.f); });
+
+// ---------- unduhan & pustaka ----------
+const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', 'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js'];
+let libsP = null;
+function libs() {
+  if (!libsP) libsP = Promise.all(LIBS.map(src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Gagal memuat pustaka dari ' + src.split('/')[2] + '. Cek koneksi lalu coba lagi.')); document.head.appendChild(s); })));
+  return libsP.catch(e => { libsP = null; throw e; });
+}
+let dlCap;
+async function saveFile(filename, data, out) {
+  if (dlCap === undefined) { try { dlCap = window.claude && claude.use ? await claude.use('downloads') : null; } catch (e) { dlCap = null; } }
+  if (dlCap) {
+    try { await dlCap.save({ filename, data }); return true; }
+    catch (e) { const c = e && e.code; if (c === 'declined') return false; if (out) out.textContent = c === 'host_unavailable' ? 'Aplikasi ini tidak bisa menyimpan file. Buka halaman ini di browser.' : 'Unduhan tidak tersedia di tampilan ini (' + (c || 'error') + ').'; return false; }
+  }
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000); return true;
+}
+
+// ---------- Excel ----------
+const msg = (t, err) => { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); };
+$('dlTpl').addEventListener('click', () => {
+  const bin = atob($('tpl').textContent.trim()), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  saveFile('Template Permohonan PSA KEP-239.xlsx', new Blob([u]), $('msg'));
+});
+let ROWS = [];
+async function handle(file) {
+  if (!file) return; msg('Membaca ' + file.name + '…');
+  try {
+    await libs();
+    ROWS = DocGen.parseWorkbook(XLSX.read(await file.arrayBuffer(), { type: 'array' }), XLSX);
+    if (!ROWS.length) { msg('Tidak ada baris berisi Nomor SKP/STP di sheet "Isi Data".', true); $('out').hidden = true; return; }
+    msg(''); $('out').hidden = false; table();
+  } catch (e) { msg(e.message || String(e), true); }
+}
+function table() {
+  const ok = ROWS.filter(r => !r.err.length).length;
+  $('sumTxt').textContent = ROWS.length + ' baris · ' + ok + ' siap' + (ok < ROWS.length ? ' · ' + (ROWS.length - ok) + ' perlu dilengkapi' : '');
+  $('dlAll').disabled = !ok;
+  $('rowsT').tBodies[0].innerHTML = ROWS.map((r, i) => '<tr><td>' + r.excelRow + '</td><td>' + esc(r.selaku === 'Wajib Pajak' ? r.nama : r.wpNama || r.nama) + '</td><td>' + esc((PSA.JENIS_SHORT[r.jenis] || '?') + ' ' + r.nomor) + '<div class="w">' + esc(r.pasal && PSA.PASAL[r.pasal] ? PSA.PASAL[r.pasal].t : '') + '</div></td><td class="num">' + esc(r.sanksi != null && !isNaN(r.sanksi) ? PSA.rp0(r.sanksi) : '—') + '</td><td class="num"><b>' + (r.pct != null ? r.pct + '%' : '—') + '</b></td><td>' +
+    (r.err.length ? r.err.map(e => '<div class="e">' + esc(e) + '</div>').join('') : '<span class="ok">Siap</span>') + r.warn.map(w => '<div class="w">' + esc(w) + '</div>').join('') +
+    '</td><td>' + (r.err.length ? '' : '<button type="button" class="ghost" data-i="' + i + '">.zip</button>') + '</td></tr>').join('');
+}
+async function zipRows(list, name) {
+  await libs(); const z = new JSZip();
+  for (const r of list) { const b = DocGen.build(r), f = z.folder(b.folder.trim()); for (const x of b.files) f.file(x.name, await docx.Packer.toBlob(x.doc)); }
+  return saveFile(name, await z.generateAsync({ type: 'blob' }), $('msg'));
+}
+$('rowsT').addEventListener('click', async e => { const b = e.target.closest('button[data-i]'); if (!b) return; const r = ROWS[+b.dataset.i]; b.disabled = true; try { await zipRows([r], 'PSA ' + DocGen.safe(r.nomor) + '.zip'); } catch (er) { msg(er.message || String(er), true); } b.disabled = false; });
+$('dlAll').addEventListener('click', async () => { const b = $('dlAll'); b.disabled = true; try { await zipRows(ROWS.filter(r => !r.err.length), 'Dokumen PSA KEP-239 ' + TODAY + '.zip'); } catch (er) { msg(er.message || String(er), true); } b.disabled = false; });
+$('file').addEventListener('change', e => handle(e.target.files[0]));
+const dz = $('drop');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); handle(e.dataTransfer.files[0]); });
+if (location.hash === '#dokumen') $('bulkD').open = true;
+
+go(0);
+}
+</script>
+</body>
+</html>
