@@ -68,6 +68,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 <style>
 .res{padding-block:6px 40px}
 .kick{font-size:14px;font-weight:600;color:var(--mute);border-top:6px solid var(--ink);padding-top:12px}
+.ans{font-size:14px;color:var(--mute);margin:6px 0 0}.ans b{font-weight:600;color:var(--ink)}
 .head{font-size:clamp(28px,5vw,38px);margin:8px 0 2px}
 .big{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(96px,24vw,156px);line-height:.9;letter-spacing:-.02em;color:var(--red);margin:6px 0 8px}
 .big.zero{color:var(--mute)}
@@ -92,6 +93,7 @@ details.more{margin-top:22px;font-size:14px;color:var(--mute)}details.more summa
 </style>
 <section class="col res" id="res" hidden aria-live="polite">
   <div class="kick">Hasil perkiraan</div>
+  <p class="ans" id="rAns"></p>
   <h2 class="head" id="rHead"></h2>
   <div class="big" id="rBig"></div>
   <p class="sum" id="rSum"></p>
@@ -303,16 +305,16 @@ const STEPS = {
   },
   bayar: {
     q: () => SPTK.includes(S.pasal) ? (S.pasal === 'p8' ? 'Kapan pembetulan SPT dilaporkan dan kurang bayarnya disetor?' : S.pasal === 'p9' ? 'Kapan SPT dilaporkan dan pajaknya disetor?' : 'Kapan SPT-nya dilaporkan?') : 'Apakah ' + nya(pokokWord()) + ' sudah lunas?',
-    h: () => SPTK.includes(S.pasal) ? 'Tanggal 8 Oktober 2026 adalah awal program.' : 'Yang dimaksud pokok adalah pajak terutang di surat, di luar sanksinya. Tanggal 8 Oktober 2026 adalah awal program.',
+    h: () => SPTK.includes(S.pasal) ? 'Yang dihitung tanggal Anda melapor SPT, bukan tahun pajaknya. Tanggal 8 Oktober 2026 adalah awal program.' : 'Yang dimaksud pokok adalah pajak terutang di surat, di luar sanksinya. Tanggal 8 Oktober 2026 adalah awal program.',
     body: () => {
       const preOk = !(S.tglTerbit >= PSA.P0 && (PSA.SKP_PASAL.includes(S.pasal) || S.pasal === 'p14_3'));
       const spt = SPTK.includes(S.pasal);
-      return '<div class="opts">' + (preOk ? opt('pre', spt ? 'Sebelum 8 Oktober 2026' : 'Sudah lunas sebelum 8 Oktober 2026', '', S.status === 'pre') : '') +
-        opt('post', spt ? 'Pada atau setelah 8 Oktober 2026' : 'Sudah lunas pada atau setelah 8 Oktober 2026', '', S.status === 'post') +
-        opt('belum', spt ? 'Belum dilaporkan' : 'Belum lunas', '', S.status === 'belum') + '</div>';
+      return '<div class="opts">' + (preOk ? opt('pre', spt ? 'Sudah lapor, sebelum 8 Oktober 2026' : 'Sudah lunas sebelum 8 Oktober 2026', '', S.status === 'pre') : '') +
+        opt('post', spt ? 'Sudah lapor, pada atau setelah 8 Oktober 2026' : 'Sudah lunas pada atau setelah 8 Oktober 2026', '', S.status === 'post') +
+        opt('belum', spt ? 'Belum lapor' : 'Belum lunas', '', S.status === 'belum') + '</div>';
     },
     pick: v => { S.status = v; },
-    read: () => { if (!S.status) return 'Pilih salah satu.'; if (S.status === 'pre') S.tglUtama = '2026-10-01'; if (S.status === 'belum') S.tglUtama = TODAY; return true; }
+    read: () => { if (!S.status) return 'Pilih salah satu.'; if (S.status === 'pre') S.tglUtama = '2026-10-01'; if (S.status === 'belum') S.tglUtama = TODAY; if (S.status === 'post' && !(S.tglUtama >= PSA.P0)) S.tglUtama = TODAY; return true; }
   },
   stspt: {
     q: () => 'SPT-nya berstatus apa?', h: () => 'Lihat hasil perhitungan di SPT: ada pajak yang masih harus dibayar (kurang bayar), nol (nihil), atau kelebihan bayar.',
@@ -355,9 +357,21 @@ let R = null;
 function inputs() {
   return { jenis: S.jenis, pasal: S.pasal, tglTerbit: S.tglTerbit, tglUtama: S.tglUtama || TODAY, tglSebagian: TODAY, keberatan: S.keb || 'tidak', gugatan: 'tidak', pps: !!S.pps, sebelumnya: 0, sanksi: S.sanksi || 0, statusSPT: S.pasal === 'p7' && S.status !== 'pre' ? (S.stspt || '') : '' };
 }
+function answers() {
+  const a = [PSA.JENIS_SHORT[S.jenis] + (S.nomor ? ' ' + S.nomor : ''), 'terbit ' + PSA.tglS(S.tglTerbit)];
+  if (PSA.PASAL[S.pasal]) a.push(S.pps ? 'terkait PPS' : PSA.PASAL[S.pasal].t);
+  if (S.sanksi) a.push('sanksi ' + PSA.rp0(S.sanksi));
+  if (needKeb() && S.keb) a.push(S.keb === 'diajukan' ? 'diajukan keberatan' : S.keb === 'dicabut' ? 'keberatan dicabut' : 'tanpa keberatan');
+  const spt = SPTK.includes(S.pasal), w = spt ? 'SPT dilaporkan' : PSA.cap1(pokokWord()) + ' lunas';
+  if (S.pasal !== 'p14_4' && S.status) a.push(S.status === 'pre' ? w + ' sebelum 8 Okt 2026' : S.status === 'belum' ? (spt ? 'SPT belum dilaporkan' : PSA.cap1(pokokWord()) + ' belum lunas') : w + (S.pasal === 'p7' && S.stspt && S.stspt !== 'KB' ? ' setelah 8 Okt 2026' : ' ' + PSA.tglS(S.tglUtama)));
+  if (S.pasal === 'p7' && S.status !== 'pre' && S.stspt) a.push('SPT ' + { KB: 'kurang bayar', N: 'nihil', LB: 'lebih bayar' }[S.stspt]);
+  return a;
+}
 function deadline(s) { return PSA.hari(s) + ', ' + PSA.tgl(s); }
 function result() {
   const r = PSA.compute(inputs()); R = r;
+  $('rAns').innerHTML = 'Jawaban Anda: ' + answers().map(a => '<b>' + esc(a) + '</b>').join(' · ') + ' · <button type="button" class="link" id="ansEdit" style="min-height:0;padding:0">ubah</button>';
+  $('ansEdit').onclick = () => go(0);
   $('wiz').hidden = true; $('res').hidden = false;
   const big = $('rBig'), Sx = S.sanksi || 0;
   big.classList.toggle('zero', !r.pct);
@@ -384,7 +398,7 @@ function result() {
     if (done) must = '<span class="tag">Sudah terkunci</span><br>' + (spt ? PSA.cap1(sptWord()) + ' Anda dilaporkan ' : PSA.cap1(pokokWord()) + ' Anda dilunasi ') + PSA.tgl(r.ev) + ', jadi potongan ' + r.pct + '% sudah aman.';
     else must = '<span class="tag">' + tag1 + '</span><br>' + PSA.cap1(what) + ' paling lambat <b>' + deadline(t.to) + '</b>.' +
       '<small>' + PSA.cap1(evW) + ' inilah yang menentukan potongan Anda. ' + (nx ? 'Lewat dari tanggal itu, potongannya turun jadi ' + nx.pct + '%.' : 'Lewat dari tanggal itu, tidak ada potongan.') + '</small>' +
-      (part ? '<small>' + (SPTK.includes(S.pasal) ? 'SPT dilaporkan sebelum 8 Oktober 2026, jadi skemanya' : S.pasal === 'p14_4' ? 'Untuk denda faktur pajak, skemanya' : PSA.cap1(pokokWord()) + ' sudah lunas sebelum 8 Oktober 2026, jadi skemanya') + ' bayar sebagian sanksi. Sisanya dihapus.</small>' : '');
+      (part ? '<small>' + (SPTK.includes(S.pasal) ? 'Karena SPT dilaporkan sebelum 8 Oktober 2026 (sesuai jawaban Anda), skemanya' : S.pasal === 'p14_4' ? 'Untuk denda faktur pajak, skemanya' : PSA.cap1(pokokWord()) + ' sudah lunas sebelum 8 Oktober 2026, jadi skemanya') + ' bayar sebagian sanksi. Sisanya dihapus.</small>' : '');
     if (r.blockers.length) must += '<small>' + r.blockers.map(esc).join(' ') + '</small>';
     $('rMust').innerHTML = must;
     $('rLater').hidden = false;
