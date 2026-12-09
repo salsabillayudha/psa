@@ -759,7 +759,11 @@ function flow() {
   if (needKeb()) f.push('keb');
   if (S.keb === 'diajukan' && PSA.SKP_PASAL.includes(S.pasal)) return f;
   if (S.pasal === 'pbb11' && S.keb === 'diajukan') return f;
-  if (S.pasal !== 'p14_4') { f.push('bayar'); if (S.status === 'post') f.push('tgl'); }
+  if (S.pasal !== 'p14_4') {
+    f.push('bayar');
+    if (S.pasal === 'p7' && (S.status === 'post' || S.status === 'belum')) { f.push('stspt'); if (S.stspt && S.stspt !== 'KB') return f; }
+    if (S.status === 'post') f.push('tgl');
+  }
   return f;
 }
 const opt = (v, t, s, on) => '<button type="button" class="opt' + (on ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</button>';
@@ -831,6 +835,11 @@ const STEPS = {
     pick: v => { S.status = v; },
     read: () => { if (!S.status) return 'Pilih salah satu.'; if (S.status === 'pre') S.tglUtama = '2026-10-01'; if (S.status === 'belum') S.tglUtama = TODAY; return true; }
   },
+  stspt: {
+    q: () => 'SPT-nya berstatus apa?', h: () => 'Lihat hasil perhitungan di SPT: ada pajak yang masih harus dibayar (kurang bayar), nol (nihil), atau kelebihan bayar.',
+    body: () => '<div class="opts">' + opt('KB', 'Kurang bayar', 'Masih ada pajak yang harus dibayar', S.stspt === 'KB') + opt('N', 'Nihil', '', S.stspt === 'N') + opt('LB', 'Lebih bayar', '', S.stspt === 'LB') + '</div>',
+    pick: v => { S.stspt = v; }, read: () => !!S.stspt || 'Pilih salah satu.'
+  },
   tgl: {
     q: () => SPTK.includes(S.pasal) ? 'Tanggal berapa ' + sptWord() + ' itu dilaporkan?' : 'Tanggal berapa ' + pokokWord() + ' dilunasi?',
     h: () => '', body: () => '<input type="date" id="in" value="' + esc(S.status === 'post' && S.tglUtama >= PSA.P0 ? S.tglUtama : '') + '">',
@@ -865,7 +874,7 @@ $('stepF').addEventListener('submit', e => { e.preventDefault(); next(); });
 // ---------- hasil ----------
 let R = null;
 function inputs() {
-  return { jenis: S.jenis, pasal: S.pasal, tglTerbit: S.tglTerbit, tglUtama: S.tglUtama || TODAY, tglSebagian: TODAY, keberatan: S.keb || 'tidak', gugatan: 'tidak', pps: !!S.pps, sebelumnya: 0, sanksi: S.sanksi || 0, statusSPT: '' };
+  return { jenis: S.jenis, pasal: S.pasal, tglTerbit: S.tglTerbit, tglUtama: S.tglUtama || TODAY, tglSebagian: TODAY, keberatan: S.keb || 'tidak', gugatan: 'tidak', pps: !!S.pps, sebelumnya: 0, sanksi: S.sanksi || 0, statusSPT: S.pasal === 'p7' && S.status !== 'pre' ? (S.stspt || '') : '' };
 }
 function deadline(s) { return PSA.hari(s) + ', ' + PSA.tgl(s); }
 function result() {
@@ -878,7 +887,7 @@ function result() {
     $('rHead').textContent = r.status === 'late' ? 'Waktunya sudah lewat' : 'Sanksi ini tidak bisa dikurangi lewat program ini';
     big.textContent = '0%'; $('rSum').textContent = '';
     const why = S.keb === 'diajukan' && PSA.SKP_PASAL.includes(S.pasal) ? 'Sanksi dalam SKP yang diajukan keberatan tidak bisa dimohonkan pengurangannya. Kalau nanti terbit STP bunga karena telat melunasi SKP itu (Pasal 19 ayat (1)), STP tersebut bisa dicek di sini.' : r.reason || '';
-    $('rMust').innerHTML = esc(why) + (S.pasal === 'other' || S.pasal === 'p14_3' || r.status === 'late' ? '<small>Masih bisa mengajukan permohonan pengurangan sanksi biasa ke KPP (Pasal 36 ayat (1) huruf a UU KUP), tetapi tanpa besaran pasti.</small>' : '');
+    $('rMust').innerHTML = esc(why) + (S.pasal === 'other' || S.pasal === 'p14_3' || S.pasal === 'p7' || r.status === 'late' ? '<small>Masih bisa mengajukan permohonan pengurangan sanksi biasa ke KPP (Pasal 36 ayat (1) huruf a UU KUP), tetapi tanpa besaran pasti.</small>' : '');
     $('rLadW').hidden = !(r.tiers && r.tiers.length); $('rTodoW').hidden = true; $('docf').hidden = true;
   } else {
     $('rHead').textContent = r.pct === 100 ? 'Sanksi Anda bisa dihapus seluruhnya' : 'Sanksi Anda bisa dikurangi ' + r.pct + '%';
@@ -936,7 +945,7 @@ function docRow() {
   const row = { excelRow: 1, nama: g('nama'), npwp: g('npwp'), jabatan: g('jabatan'), alamat: g('alamat'), telp: g('telp'), selaku,
     wpNama: g('wpNama'), wpNpwp: g('wpNpwp'), wpAlamat: g('wpAlamat'), noSurat: '', tempat: g('tempat'), tglSurat: $('d_tglSurat').value || TODAY,
     kpp: g('kpp'), kppAlamat: '', jenis: S.jenis, nomor: S.nomor || g('nomor'), tglTerbit: S.tglTerbit, jenisPajak: g('jp'), masa: g('masa'),
-    pasal: S.pasal, sanksi: S.sanksi, pokok: null, tglUtama: part ? S.tglUtama : tb, tglSebagian: part ? tb : TODAY, statusSPT: '',
+    pasal: S.pasal, sanksi: S.sanksi, pokok: null, tglUtama: part ? S.tglUtama : tb, tglSebagian: part ? tb : TODAY, statusSPT: S.pasal === 'p7' && S.status !== 'pre' ? (S.stspt || '') : '',
     keberatan: S.keb || 'tidak', pps: !!S.pps, gugatan: $('d_gug').value, pctManual: null, nop: g('nop'), nopAlamat: g('nopAlamat'), alasan: '', uraian: '', lampiran: '' };
   if (!row.nomor) return 'Isi nomor SKP/STP.';
   for (const [k, n] of [['nama', 'nama'], ['npwp', 'NPWP/NIK'], ['alamat', 'alamat'], ['tempat', 'kota'], ['kpp', 'nama KPP'], ['masa', 'masa/tahun pajak']]) if (!g(k)) return 'Isi ' + n + ' dulu.';
