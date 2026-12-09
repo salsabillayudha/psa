@@ -88,6 +88,19 @@ chk('p14_4 1 Dec', { jenis: 'STP', pasal: 'p14_4', tglTerbit: '2026-12-01' },
   [['2026-12-31', 90, 'tglSebagian'], ['2027-01-01', 75, 'tglSebagian']]);
 chk('p14_3 1 Nov', { jenis: 'STP', pasal: 'p14_3', tglTerbit: '2026-11-01' },
   [['2026-11-30', 100], ['2026-12-01', 50], ['2026-12-31', 50], ['2027-01-01', 25]]);
+// STP hasil pemeriksaan (Lampiran B): 90/75 tanpa syarat tanggal lapor/status SPT
+const PE = (extra) => PSA.compute(Object.assign({ jenis: 'STP', pasal: 'p7', tglTerbit: '2026-12-09', tglUtama: '2026-12-10', statusSPT: 'N', gugatan: 'tidak', sanksi: 1e6 }, extra));
+for (const [ex, exp, label] of [
+  [{ asal: 'periksa', tglSebagian: '2026-12-20' }, 90, 'periksa nihil Des'],
+  [{ asal: 'periksa', tglSebagian: '2027-01-09' }, 90, 'periksa nihil 1 bln'],
+  [{ asal: 'periksa', tglSebagian: '2027-01-10' }, 75, 'periksa nihil >1 bln'],
+  [{ asal: 'awas', tglSebagian: '2026-12-20' }, 0, 'awas nihil'],
+  [{ asal: '', tglSebagian: '2026-12-20' }, 0, 'tidak tahu nihil'],
+  [{ asal: 'periksa', statusSPT: 'KB', tglSebagian: '2026-12-20' }, 100, 'periksa KB pilih jalur A'],
+  [{ asal: 'periksa', statusSPT: 'KB', tglTerbit: '2027-02-01', tglUtama: '2027-02-10', tglSebagian: '2027-02-15' }, 90, 'periksa KB 2027 pilih jalur B'],
+  [{ asal: 'awas', statusSPT: 'KB', tglTerbit: '2027-02-01', tglUtama: '2027-02-10', tglSebagian: '2027-02-15' }, 50, 'awas KB 2027'],
+]) { const r = PE(ex); const ok = r.pct === exp; ok ? pass++ : fail++; if (!ok) console.log('FAIL', label, r.pct, r.status); }
+{ const r = PE({ asal: '', tglSebagian: '2026-12-20' }); const ok = r.alt && r.alt.pct === 90; ok ? pass++ : fail++; if (!ok) console.log('FAIL alt'); }
 // excluded
 const ex = PSA.compute({ jenis: 'STP', pasal: 'excl', tglTerbit: '2026-11-01' }); console.log('excl', ex.status);
 console.log(PSA.parseNomor('00222/107/22/435/24'));

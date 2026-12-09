@@ -112,7 +112,7 @@ var PSA = (function () {
   }
   function partOld() { return [T(90, P0, DEC, { bayar: 10 }), T(75, '2027-01-01', END, { bayar: 25 })]; }
 
-  function compute(inp) {
+  function computeCore(inp) {
     const r = { status: 'ok', pct: 0, tiers: [], notes: [], blockers: [], need: [] };
     const p = PASAL[inp.pasal], jenis = inp.jenis, d = inp.tglTerbit;
     const keb = inp.keberatan || 'tidak', kebAktif = keb === 'diajukan';
@@ -226,6 +226,30 @@ var PSA = (function () {
     r.objPokok = objPokok;
     r.deadlineAju = DEADLINE;
     return r;
+  }
+  // STP Pasal 7/8/9 yang terbit 8 Okt 2026–30 Jun 2027 dari hasil pemeriksaan (Diktum KESATU huruf d, Lampiran huruf B):
+  // 90%/75% cukup dengan membayar 10%/25% sanksi, tanpa syarat tanggal lapor atau status SPT.
+  function compute(inp) {
+    const base = computeCore(inp);
+    const d = inp.tglTerbit;
+    if (inp.jenis !== 'STP' || !['p7', 'p8', 'p9'].includes(inp.pasal) || !validDate(d) || d < P0 || d > END) return base;
+    if (base.status === 'need' || base.track === 'PART_NEW' || inp.asal === 'awas') return base;
+    const per = computeCore(Object.assign({}, inp, { tglUtama: '2026-10-01', statusSPT: '' }));
+    if (per.status === 'need') return base;
+    per.dasar = 'Diktum KESATU huruf d, Lampiran huruf B';
+    per.notes = per.notes.filter(n => !/sebelum 8 Oktober 2026, jadi skemanya/.test(n));
+    per.notes.unshift('STP hasil pemeriksaan: cukup membayar sebagian sanksi, tanpa syarat tanggal lapor atau status SPT.');
+    per.asal = 'periksa';
+    const basePct = ['ok', 'blocked'].includes(base.status) ? base.pct : 0;
+    if (inp.asal === 'periksa') {
+      if (per.pct > basePct) {
+        if (basePct) per.notes.push('Jalur tanggal lapor SPT memberi ' + basePct + '%. KEP tidak mengatur mana yang dipakai jika keduanya terpenuhi; konfirmasi ke KPP.');
+        return per;
+      }
+      return base;
+    }
+    if (per.pct > basePct) base.alt = per;
+    return base;
   }
   function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 

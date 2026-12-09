@@ -43,6 +43,7 @@ META = {
  'statusSPT': ('', 12, None, 'Pilih', 'Untuk Pasal 7 ayat (1): status SPT. Kebijakan SPT yang disampaikan mulai 8 Okt 2026 hanya untuk SPT kurang bayar.'),
  'keberatan': ('', 18, None, 'Pilih', 'Status keberatan atas SKP (atau SKP terkait untuk STP Pasal 19). SKP yang diajukan keberatan tidak bisa dimohonkan.'),
  'pps': ('', 10, None, 'Ya/Tidak', 'Ya jika SKPKB terkait Program Pengungkapan Sukarela (harta kurang diungkap). Batas pelunasan sampai 31 Des 2027.'),
+ 'asal': ('', 16, None, 'Pilih', 'Khusus STP Pasal 7/8/9 yang terbit mulai 8 Okt 2026: Pemeriksaan atau Pengawasan (AR). STP hasil pemeriksaan bisa dapat 90%/75% cukup dengan membayar 10%/25% sanksi.'),
  'gugatan': ('*', 20, None, 'Pilih', 'Upaya hukum harus tidak diajukan, atau sudah dicabut. Jika dicabut, surat pernyataan tidak gugatan diganti surat pencabutan.'),
  'pctManual': ('', 12, '0', 'Kosongkan', 'Kosongkan agar dihitung otomatis dari tanggal-tanggal di atas. Isi hanya jika ingin menimpa (mis. 90).'),
  'nop': ('', 22, '@', 'Khusus PBB', 'Nomor Objek Pajak, khusus PBB.'),
@@ -62,6 +63,7 @@ LISTS = {
  'statusSPT': ['Kurang Bayar', 'Nihil', 'Lebih Bayar'],
  'keberatan': ['Tidak diajukan', 'Diajukan', 'Diajukan, lalu dicabut', 'Diajukan, tidak dipertimbangkan'],
  'pps': ['Ya', 'Tidak'],
+ 'asal': ['Pengawasan (AR)', 'Pemeriksaan'],
  'gugatan': ['Tidak mengajukan', 'Diajukan, sudah dicabut'],
 }
 keys = [k for k, _ in COLS]

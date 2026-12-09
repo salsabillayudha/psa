@@ -53,6 +53,7 @@ Settings → Pages → Source: *Deploy from a branch* → branch `main`, folder 
 
 - Batas "1 bulan" dan "2 bulan" setelah terbit dihitung sampai tanggal yang sama di bulan berikutnya (contoh KEP: terbit 2 Desember, batas 2 Januari). Kalau surat terbit tanggal 1, dihitung per bulan kalender: terbit 1 Desember, batas 1 bulannya 31 Desember. Ini sesuai contoh SKPKB PPS di KEP dan masukan dari praktik lapangan.
 - STP Pasal 19 ayat (2)/(3) yang terbit sebelum 8 Oktober 2026 tanpa keberatan: tabel KEP hanya menyebut ayat (1), slide sosialisasi DJP memasukkan ayat (2) dan (3). Aplikasi mengikuti slide dan memberi catatan.
+- STP Pasal 7/8/9 yang terbit mulai 8 Oktober 2026 dari hasil pemeriksaan mengikuti Lampiran B: 90%/75% cukup dengan membayar 10%/25% sanksi, tanpa syarat tanggal lapor atau status SPT. Karena asal STP tidak terbaca dari nomornya, aplikasi menanyakannya. Jika jalur Lampiran A dan B sama-sama terpenuhi, yang ditampilkan persentase yang lebih tinggi dengan catatan untuk dikonfirmasi ke KPP.
 - STP Pasal 14 ayat (3) yang terbit sebelum 8 Oktober 2026 tidak ada di tabel KEP, jadi ditampilkan tidak tercakup.
 
 ## Dasar hukum

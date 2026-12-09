@@ -14,7 +14,7 @@ var DocGen = (function () {
     ['jenisPajak', 'Jenis Pajak'], ['masa', 'Masa/Tahun Pajak'], ['pasal', 'Sanksi Karena'],
     ['sanksi', 'Sanksi Belum Dibayar (Rp)'], ['pokok', 'Pokok Pajak/PBB Terutang (Rp)'],
     ['tglUtama', 'Tgl Lapor SPT / Lunas Pokok'], ['tglSebagian', 'Tgl Bayar 10%/25% Sanksi'],
-    ['statusSPT', 'Status SPT'], ['keberatan', 'Status Keberatan'], ['pps', 'Terkait PPS'],
+    ['statusSPT', 'Status SPT'], ['keberatan', 'Status Keberatan'], ['pps', 'Terkait PPS'], ['asal', 'Asal STP'],
     ['gugatan', 'Upaya Hukum'], ['pctManual', 'Persentase Diajukan (%)'],
     ['nop', 'NOP'], ['nopAlamat', 'Alamat Objek Pajak'],
     ['alasan', 'Alasan Permohonan'], ['uraian', 'Uraian Sanksi (Pernyataan Kekhilafan)'], ['lampiran', 'Lampiran Tambahan']
@@ -57,6 +57,7 @@ var DocGen = (function () {
   function mapKeb(v) { const n = norm(v); if (!n || n.startsWith('tidakdiajukan')) return 'tidak'; if (n.includes('dicabut')) return 'dicabut'; if (n.includes('tidakdipertimbangkan')) return 'tdk_dipertimbangkan'; return 'diajukan'; }
   function mapGug(v) { const n = norm(v); if (!n || n.startsWith('tidak')) return 'tidak'; if (n.includes('dicabut')) return 'dicabut'; return 'ada'; }
   function mapSelaku(v) { const n = norm(v); return n.startsWith('wakil') ? 'Wakil' : n.startsWith('kuasa') ? 'Kuasa' : 'Wajib Pajak'; }
+  function mapAsal(v) { const n = norm(v); return n.startsWith('pemeriksaan') || n.startsWith('periksa') ? 'periksa' : n.startsWith('pengawasan') ? 'awas' : ''; }
   function mapSPT(v) { const n = norm(v); return !n ? '' : n.startsWith('kurang') || n === 'kb' ? 'KB' : n.startsWith('nihil') ? 'N' : 'LB'; }
 
   function parseWorkbook(wb, XLSX) {
@@ -78,7 +79,7 @@ var DocGen = (function () {
         jenis: mapJenis(g('jenis')), nomor: txt(g('nomor')), tglTerbit: toDate(g('tglTerbit'), XLSX), jenisPajak: txt(g('jenisPajak')), masa: txt(g('masa')),
         pasal: mapPasal(txt(g('pasal'))), sanksi: toNum(g('sanksi')), pokok: toNum(g('pokok')),
         tglUtama: toDate(g('tglUtama'), XLSX), tglSebagian: toDate(g('tglSebagian'), XLSX), statusSPT: mapSPT(g('statusSPT')),
-        keberatan: mapKeb(g('keberatan')), pps: norm(g('pps')) === 'ya', gugatan: mapGug(g('gugatan')), pctManual: toNum(g('pctManual')),
+        keberatan: mapKeb(g('keberatan')), asal: mapAsal(g('asal')), pps: norm(g('pps')) === 'ya', gugatan: mapGug(g('gugatan')), pctManual: toNum(g('pctManual')),
         nop: txt(g('nop')), nopAlamat: txt(g('nopAlamat')), alasan: txt(g('alasan')), uraian: txt(g('uraian')), lampiran: txt(g('lampiran'))
       }));
     }
@@ -107,6 +108,7 @@ var DocGen = (function () {
     else if (row.calc && row.calc.status !== 'need') row.pct = row.calc.pct;
     else { row.pct = null; if (row.calc && row.calc.need.length) err.push('Lengkapi: ' + row.calc.need.map(n => ({ tglUtama: row.calc.uLabel || 'tanggal SPT/pelunasan pokok', tglSebagian: 'tanggal bayar 10%/25% sanksi' }[n] || n)).join(', ')); }
     if (row.calc && ['no', 'late', 'early'].includes(row.calc.status) && row.pctManual == null) err.push(row.calc.reason);
+    if (row.calc && row.calc.alt && row.pctManual == null) warn.push('Kalau STP ini hasil pemeriksaan, potongannya bisa ' + row.calc.alt.pct + '%: isi kolom Asal STP.');
     if (row.pct === 0 && !err.length) err.push('Persentase 0% — tidak memenuhi kebijakan');
     if (row.calc && row.calc.ev && row.tglSurat && row.calc.ev > row.tglSurat) warn.push('Tanggal pembayaran/SPT setelah tanggal surat. Syarat harus sudah terpenuhi saat permohonan diajukan.');
     row.err = err; row.warn = warn;
