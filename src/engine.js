@@ -54,6 +54,10 @@ var PSA = (function () {
   const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
   function addMonths(s, n) {
     let [y, m, d] = parts(s);
+    if (d === 1) { // terbit tanggal 1: dihitung per bulan kalender (1 Des + 1 bulan = 31 Des), sesuai contoh PPS di KEP-239
+      m += n - 1; while (m > 12) { m -= 12; y++; }
+      return ymd(y, m, dim(y, m));
+    }
     const last = d === dim(y, m);
     m += n; while (m > 12) { m -= 12; y++; }
     const L = dim(y, m);

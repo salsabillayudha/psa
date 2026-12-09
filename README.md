@@ -51,7 +51,7 @@ Settings → Pages → Source: *Deploy from a branch* → branch `main`, folder 
 
 ## Catatan aturan
 
-- Batas "1 bulan" dan "2 bulan" setelah terbit dihitung sampai tanggal yang sama di bulan berikutnya. Satu contoh di KEP (SKPKB PPS terbit 1 Januari, dilunasi 1 Maret) memberi 25%, sedangkan aplikasi memberi 50%.
+- Batas "1 bulan" dan "2 bulan" setelah terbit dihitung sampai tanggal yang sama di bulan berikutnya (contoh KEP: terbit 2 Desember, batas 2 Januari). Kalau surat terbit tanggal 1, dihitung per bulan kalender: terbit 1 Desember, batas 1 bulannya 31 Desember. Ini sesuai contoh SKPKB PPS di KEP dan masukan dari praktik lapangan.
 - STP Pasal 19 ayat (2)/(3) yang terbit sebelum 8 Oktober 2026 tanpa keberatan: tabel KEP hanya menyebut ayat (1), slide sosialisasi DJP memasukkan ayat (2) dan (3). Aplikasi mengikuti slide dan memberi catatan.
 - STP Pasal 14 ayat (3) yang terbit sebelum 8 Oktober 2026 tidak ada di tabel KEP, jadi ditampilkan tidak tercakup.
 

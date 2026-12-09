@@ -78,9 +78,16 @@ chk('basis data', { jenis: 'STP', pasal: 'p9', tglTerbit: '2027-02-01' },
   [['2026-10-25', 100], ['2027-01-02', 50], ['2027-05-04', 25], ['2027-07-01', 0]]);
 // 4.b PPS
 chk('pps 1', { jenis: 'SKPKB', pasal: 'p13_2', tglTerbit: '2027-01-01', pps: true },
-  [['2027-01-31', 100], ['2027-02-28', 50], ['2027-03-02', 25], ['2027-12-31', 25], ['2028-01-01', 0]]);
+  [['2027-01-31', 100], ['2027-02-28', 50], ['2027-03-01', 25], ['2027-12-31', 25], ['2028-01-01', 0]]);
 chk('pps 2', { jenis: 'SKPKB', pasal: 'p13_2', tglTerbit: '2027-11-30', pps: true },
   [['2027-12-31', 100], ['2028-01-01', 0]]);
+// terbit tanggal 1: batas 1 bulan = akhir bulan itu (masukan lapangan, konsisten dengan contoh PPS)
+chk('skpkb 1 Dec', { jenis: 'SKPKB', pasal: 'p13_2', tglTerbit: '2026-12-01' },
+  [['2026-12-31', 100], ['2027-01-01', 50], ['2027-01-31', 50], ['2027-02-01', 25]]);
+chk('p14_4 1 Dec', { jenis: 'STP', pasal: 'p14_4', tglTerbit: '2026-12-01' },
+  [['2026-12-31', 90, 'tglSebagian'], ['2027-01-01', 75, 'tglSebagian']]);
+chk('p14_3 1 Nov', { jenis: 'STP', pasal: 'p14_3', tglTerbit: '2026-11-01' },
+  [['2026-11-30', 100], ['2026-12-01', 50], ['2026-12-31', 50], ['2027-01-01', 25]]);
 // excluded
 const ex = PSA.compute({ jenis: 'STP', pasal: 'excl', tglTerbit: '2026-11-01' }); console.log('excl', ex.status);
 console.log(PSA.parseNomor('00222/107/22/435/24'));
