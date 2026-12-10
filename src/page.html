@@ -183,6 +183,22 @@ details.more{margin-top:22px;font-size:14px;color:var(--mute)}details.more summa
 .rows td.num{text-align:right;white-space:nowrap}.rows .e{color:var(--red);font-size:13px}.rows .w{color:var(--mute);font-size:13px}.rows button{min-height:38px;padding:6px 12px;font-size:13px}
 .msg{font-size:14px;margin:8px 0 0}.msg.err{color:var(--red)}
 </style>
+<style>
+.blank{border-top:1px solid var(--ink);padding-block:26px 6px}.blank h2{font-size:22px;margin-bottom:6px}
+.blank .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.blank .row button{flex:1 1 220px;text-align:left}
+</style>
+<section class="col blank" id="format">
+  <h2>Mau isi sendiri? Unduh format kosongnya</h2>
+  <p class="hint" style="margin:0">Format Word sesuai PMK 71/2026 dan KEP-239/PJ/2026, lengkap dengan petunjuk pengisian. Bisa diisi di komputer atau dicetak lalu ditulis tangan.</p>
+  <div class="row" id="blankBox">
+    <button type="button" data-b="0" class="ghost">Surat permohonan</button>
+    <button type="button" data-b="1" class="ghost">Surat pernyataan tidak menggugat</button>
+    <button type="button" data-b="2" class="ghost">Surat pernyataan kekhilafan</button>
+    <button type="button" data-b="all">Ketiganya (.zip)</button>
+  </div>
+  <p class="msg" id="blankMsg"></p>
+</section>
+
 <section class="col bulk" id="dokumen"><details id="bulkD">
   <summary>Banyak SKP/STP sekaligus? Pakai Excel <small>untuk konsultan atau bagian pajak perusahaan</small></summary>
   <div class="steps">
@@ -418,7 +434,7 @@ function result() {
     const todo = [];
     if (!done) todo.push(part ? 'Bayar ' + PSA.rp0(Math.round(Sx * t.bayar) / 100) + ' paling lambat ' + PSA.tglS(t.to) + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>.' :
       spt ? PSA.cap1(what) + ' paling lambat ' + PSA.tglS(t.to) + '.' : 'Lunasi ' + pokokWord() + ' paling lambat ' + PSA.tglS(t.to) + ' lewat kode billing di Coretax: menu <i>Pembayaran → Pembuatan Kode Billing atas Tagihan Pajak</i>. Pembayaran dihitung ke pokok lebih dulu.');
-    todo.push('Siapkan dua surat pernyataan bermeterai Rp10.000.<br><button type="button" id="mk">Buat suratnya otomatis</button>');
+    todo.push('Siapkan dua surat pernyataan bermeterai Rp10.000.<br><button type="button" id="mk">Buat suratnya otomatis</button> <a href="#format" style="margin-left:10px;white-space:nowrap">atau unduh format kosong</a>');
     todo.push((done ? 'Ajukan' : 'Setelah langkah 1 selesai, ajukan') + ' permohonan di Coretax: <i>Layanan WP → Buat Permohonan Layanan Administrasi → AS.26-03</i>, unggah kedua surat pernyataan, lalu tanda tangani. Bisa juga langsung ke KPP. Tidak harus sekarang: batasnya ' + PSA.tgl(PSA.DEADLINE) + ', dan potongannya tetap mengikuti ' + (done ? evW + ' Anda.' : evW + ' di langkah 1.'));
     $('rTodo').innerHTML = todo.map(x => '<li>' + x + '</li>').join(''); $('rTodoW').hidden = false;
     $('mk').onclick = () => { $('docf').hidden = false; fillDoc(); $('docf').scrollIntoView({ behavior: 'smooth' }); };
@@ -510,6 +526,19 @@ async function saveFile(filename, data, out) {
   const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000); return true;
 }
+
+// ---------- format kosong ----------
+$('blankBox').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-b]'); if (!b) return;
+  const out = $('blankMsg'); out.textContent = ''; out.className = 'msg';
+  const btns = $('blankBox').querySelectorAll('button'); btns.forEach(x => x.disabled = true);
+  try {
+    await libs(); const files = DocGen.blank();
+    if (b.dataset.b === 'all') { const z = new JSZip(); for (const f of files) z.file(f.name, await docx.Packer.toBlob(f.doc)); await saveFile('Format Surat PSA KEP-239.zip', await z.generateAsync({ type: 'blob' }), out); }
+    else { const f = files[+b.dataset.b]; await saveFile(f.name, await docx.Packer.toBlob(f.doc), out); }
+  } catch (er) { out.textContent = er.message || String(er); out.className = 'msg err'; }
+  btns.forEach(x => x.disabled = false);
+});
 
 // ---------- Excel ----------
 const msg = (t, err) => { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); };

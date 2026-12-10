@@ -170,7 +170,7 @@ var DocGen = (function () {
     const d = D(); o = o || {};
     const runs = (Array.isArray(text) ? text : [text]).map(t => typeof t === 'string' ? new d.TextRun({ text: t, font: FONT, size: SZ, bold: o.bold }) : new d.TextRun(Object.assign({ font: FONT, size: SZ }, t)));
     return new d.Paragraph({ children: runs, alignment: o.align, spacing: { after: o.after == null ? 60 : o.after, before: o.before || 0, line: o.line || 264 },
-      indent: o.indent, tabStops: o.tabs, keepNext: o.keepNext });
+      indent: o.indent, tabStops: o.tabs, keepNext: o.keepNext, pageBreakBefore: o.pageBreak });
   }
   function kv(label, value, base) { // "label : value" dengan hanging indent
     const d = D(); base = base || 0; const c1 = base + 2100, c2 = c1 + 250;
@@ -291,6 +291,131 @@ var DocGen = (function () {
   }
   function todayLocal() { const t = new Date(), p = n => String(n).padStart(2, '0'); return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); }
 
-  return { COLS, parseWorkbook, normalizeRow, build, pasalOptions, alasan, uraian, amounts, lampiranList, safe };
+
+  // ---------- format kosong (untuk diisi tangan/Word) ----------
+  function blank() {
+    const d = D(), LD = (d.LeaderType && d.LeaderType.DOT) || 'dot';
+    const sm = t => ({ text: t, size: 18 });
+    const fld = (label, n, base, lw) => { base = base || 0; const c1 = base + (lw || 2100), c2 = c1 + 250;
+      return P(label + '\t:\t\t(' + n + ')', { tabs: [{ type: d.TabStopType.LEFT, position: c1 }, { type: d.TabStopType.LEFT, position: c2 }, { type: d.TabStopType.RIGHT, position: W, leader: LD }], indent: { left: c2, hanging: c2 - base }, after: 24 }); };
+    const line = n => P('\t' + (n ? '(' + n + ')' : ''), { tabs: [{ type: d.TabStopType.RIGHT, position: W, leader: LD }], after: 40 });
+    const ident = (o) => [
+      fld('Nama', o[0]), fld('NPWP', o[1]), fld('Jabatan', o[2]), fld('Alamat', o[3]), fld('Nomor Telepon', o[4]),
+      P('Bertindak selaku\t:\t\u2610 Wajib Pajak     \u2610 Wakil     \u2610 Kuasa', { tabs: [{ type: d.TabStopType.LEFT, position: 2100 }, { type: d.TabStopType.LEFT, position: 2350 }], after: 40 }),
+      P('dari Wajib Pajak', { indent: { left: 2350 }, after: 20 }),
+      fld('Nama', o[5], 2350), fld('NPWP', o[6], 2350), fld('Alamat', o[7], 2350),
+      P('atas objek pajak*):', { indent: { left: 2350 }, after: 20, before: 40 }), fld('NOP', o[8], 2350), fld('Alamat', o[9], 2350)
+    ];
+    const nb = { style: d.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, NB = { top: nb, bottom: nb, left: nb, right: nb, insideHorizontal: nb, insideVertical: nb };
+    const sign = (lead, label, n, meterai) => {
+      const right = [];
+      if (meterai) right.push(P('……………………, ……………………', { after: 20 }));
+      if (lead) right.push(P(lead, { after: 20 }));
+      right.push(P(label, { after: 120 }));
+      if (meterai) {
+        const ds = { style: d.BorderStyle.DASHED, size: 4, color: '808080' };
+        right.push(new d.Table({ width: { size: 1500, type: d.WidthType.DXA }, columnWidths: [1500], rows: [new d.TableRow({ height: { value: 900, rule: d.HeightRule.ATLEAST }, children: [new d.TableCell({ verticalAlign: d.VerticalAlign.CENTER, borders: { top: ds, bottom: ds, left: ds, right: ds },
+          children: [P([{ text: 'Meterai', size: 16, color: '808080' }], { align: d.AlignmentType.CENTER, after: 0 }), P([{ text: 'Rp10.000', size: 16, color: '808080' }], { align: d.AlignmentType.CENTER, after: 0 })] })] })] }));
+        right.push(P('', { after: 120 }));
+      } else right.push(P('', { after: 600 }));
+      right.push(P('……………………………………… (' + n + ')', { after: 0 }));
+      return new d.Table({ width: { size: W, type: d.WidthType.DXA }, columnWidths: [4600, W - 4600], borders: NB,
+        rows: [new d.TableRow({ cantSplit: true, children: [new d.TableCell({ borders: NB, width: { size: 4600, type: d.WidthType.DXA }, children: [P('')] }),
+          new d.TableCell({ borders: NB, width: { size: W - 4600, type: d.WidthType.DXA }, children: right })] })] });
+    };
+    const ket = items => [P([sm('Keterangan:')], { before: 240, after: 20, bold: true })].concat(items.map((t, i) => P([sm((i + 1) + '. ' + t)], { indent: { left: 280, hanging: 280 }, after: 10 })));
+    const guide = (title, rows) => [P(title, { align: C(), bold: true, pageBreak: true, after: 200 })].concat(rows.map(([n, t]) =>
+      P([{ text: 'Nomor (' + n + ')\t:\t' + t, size: 20 }], { tabs: [{ type: d.TabStopType.LEFT, position: 1300 }, { type: d.TabStopType.LEFT, position: 1550 }], indent: { left: 1550, hanging: 1550 }, align: J(), after: 50 })));
+    const identGuide = (base, word) => [
+      [base, 'Nama Wajib Pajak/Wakil/Kuasa yang menandatangani ' + word + '.'],
+      [base + 1, 'Nomor Pokok Wajib Pajak dari Wajib Pajak/Wakil/Kuasa yang menandatangani ' + word + '.'],
+      [base + 2, 'Jabatan Wakil/Kuasa yang menandatangani ' + word + '. Dalam hal diajukan oleh Wajib Pajak orang pribadi, tidak perlu diisi.'],
+      [base + 3, 'Alamat Wajib Pajak/Wakil/Kuasa yang menandatangani ' + word + '.'],
+      [base + 4, 'Nomor telepon Wajib Pajak/Wakil/Kuasa yang menandatangani ' + word + '.'],
+      [base + 5, 'Nama Wajib Pajak, dalam hal yang menandatangani adalah Wakil atau Kuasa.'],
+      [base + 6, 'NPWP Wajib Pajak, dalam hal yang menandatangani adalah Wakil atau Kuasa.'],
+      [base + 7, 'Alamat Wajib Pajak, dalam hal yang menandatangani adalah Wakil atau Kuasa.'],
+      [base + 8, 'Nomor objek pajak, khusus Pajak Bumi dan Bangunan.'],
+      [base + 9, 'Alamat letak objek pajak, khusus Pajak Bumi dan Bangunan.']];
+    const T3 = [{ type: d.TabStopType.LEFT, position: 1300 }, { type: d.TabStopType.LEFT, position: 1550 }];
+
+    const perm = doc([
+      P('Nomor\t:\t…………………………… (1)\t……………………, …………………… (2)', { tabs: T3.concat([{ type: d.TabStopType.RIGHT, position: W }]), after: 20 }),
+      P('Lampiran\t:\t…………………………… (3)', { tabs: T3, after: 20 }),
+      P('Hal\t:\tPermohonan Pengurangan atau Penghapusan Sanksi Administratif / Pengurangan Denda Administratif Pajak Bumi dan Bangunan**) (4)', { tabs: T3, indent: { left: 1550, hanging: 1550 }, after: 240 }),
+      P('Yth. Direktur Jenderal Pajak', { after: 0 }),
+      P('Melalui Kantor Pelayanan Pajak ……………………………………………', { after: 0 }),
+      line(5), P('', { after: 60 }),
+      P('Yang bertanda tangan di bawah ini:', { after: 80 }),
+      ...ident([6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
+      P('bersama ini mengajukan permohonan ………………………………………… (16) yang tercantum dalam ……………………………………………………………… (17):', { before: 160, after: 80 }),
+      fld('Nomor', 18, 0, 3000), fld('Tanggal', 19, 0, 3000), fld('Masa/Tahun**) Pajak', 20, 0, 3000),
+      fld('Denda administrasi PBB*)', 21, 0, 3000), fld('Pengurangan sebesar*)', 22, 0, 3000), fld('PBB Terutang*)', 23, 0, 3000),
+      P('Alasan permohonan', { before: 160, after: 40, bold: true }),
+      line(), line(), line(), line(24),
+      P('Berdasarkan hal tersebut di atas, dengan ini dimohon …………………………………………… (25) menjadi sebesar Rp…………………………… (26).', { before: 120, after: 160 }),
+      P('Sebagai kelengkapan permohonan, terlampir disampaikan: (27)', { after: 80, keepNext: true, pageBreak: true }),
+      grid(['No.', 'Jenis Dokumen', 'Set/Lembar'], [1, 2, 3, 4, 5].map(i => [String(i), '', '']), [600, W - 2200, 1600]),
+      P('Demikian surat permohonan kami sampaikan untuk dapat dipertimbangkan.', { before: 160, after: 200 }),
+      sign('', 'Wajib Pajak/Wakil/Kuasa***)', 28, false),
+      ...ket(['Beri tanda X pada yang sesuai.', '*) Diisi dalam hal permohonan pengurangan denda administratif Pajak Bumi dan Bangunan.', '**) Diisi dengan salah satu pilihan yang sesuai.', '***) Diisi dengan salah satu pilihan yang sesuai. Dalam hal surat permohonan ditandatangani oleh Kuasa, harus dilampiri Surat Kuasa Khusus.']),
+      ...guide('PETUNJUK PENGISIAN SURAT PERMOHONAN', [
+        [1, 'Nomor surat permohonan sesuai dengan administrasi Wajib Pajak.'],
+        [2, 'Nama tempat dan tanggal surat permohonan ditandatangani.'],
+        [3, 'Jumlah lampiran yang disertakan dalam surat permohonan.'],
+        [4, 'Coret yang tidak sesuai. Pilih "Pengurangan Denda Administratif Pajak Bumi dan Bangunan" untuk SKP PBB atau STP PBB.'],
+        [5, 'Nama dan alamat Kantor Pelayanan Pajak tempat Wajib Pajak terdaftar.'],
+        ...identGuide(6, 'surat permohonan'),
+        [16, '"pengurangan atau penghapusan sanksi administratif", atau "pengurangan denda administratif Pajak Bumi dan Bangunan" untuk PBB.'],
+        [17, 'Jenis ketetapan dan jenis pajak, misalnya Surat Tagihan Pajak Pajak Pertambahan Nilai, Surat Ketetapan Pajak Kurang Bayar Pajak Penghasilan Badan, atau Surat Tagihan Pajak Pajak Bumi dan Bangunan.'],
+        [18, 'Nomor SKP atau STP.'], [19, 'Tanggal SKP atau STP.'], [20, 'Masa pajak atau tahun pajak yang tercantum dalam SKP atau STP.'],
+        [21, 'Khusus PBB: jumlah denda administrasi PBB.'], [22, 'Khusus PBB: persentase pengurangan yang dimohonkan.'], [23, 'Khusus PBB: jumlah PBB terutang.'],
+        [24, 'Alasan permohonan. Contoh: "Sanksi administratif tersebut timbul karena kekhilafan atau bukan karena kesalahan Wajib Pajak. Wajib Pajak telah melunasi pokok pajak pada tanggal … sehingga memenuhi persyaratan pengurangan atau penghapusan sanksi administratif sebesar …% sebagaimana diatur dalam KEP-239/PJ/2026."'],
+        [25, '"penghapusan sanksi administratif" jika dimohonkan dihapus seluruhnya, "pengurangan sanksi administratif" jika sebagian, atau "pengurangan denda administratif Pajak Bumi dan Bangunan" untuk PBB.'],
+        [26, 'Jumlah sanksi menurut Wajib Pajak setelah pengurangan. Isi Rp0 jika dihapus seluruhnya. Contoh: sanksi Rp1.000.000 dengan pengurangan 90% menjadi Rp100.000.'],
+        [27, 'Dokumen yang dilampirkan, misalnya surat pernyataan tidak mengajukan gugatan dan/atau upaya hukum lainnya, surat pernyataan sanksi timbul karena kekhilafan, fotokopi SKP/STP, bukti pelunasan pokok atau pembayaran sebagian sanksi, dan Surat Kuasa Khusus jika ditandatangani Kuasa.'],
+        [28, 'Tanda tangan dan nama pemohon.']])
+    ]);
+    const gug = doc([
+      P('SURAT PERNYATAAN', { align: C(), bold: true, after: 0 }),
+      P('TIDAK MENGAJUKAN GUGATAN DAN/ATAU UPAYA HUKUM LAINNYA', { align: C(), bold: true, after: 320 }),
+      P('Saya yang bertanda tangan di bawah ini:', { after: 80 }),
+      ...ident([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+      P('dengan ini menyatakan bahwa sehubungan dengan permohonan pengurangan atau penghapusan sanksi administratif yang saya ajukan atas SKP/STP/SKP PBB/STP PBB**),', { align: J(), before: 160, after: 120 }),
+      grid(['Nomor SKP dan/atau STP', 'Tanggal SKP dan/atau Tanggal STP', 'Jenis Pajak', 'Masa atau Tahun Pajak'], [['….(11)….', '….(12)….', '….(13)….', '….(14)….']], [2500, 2300, 1900, W - 6700]),
+      P('saya tidak mengajukan gugatan dan/atau upaya hukum lainnya.', { before: 120, after: 160 }),
+      P('Demikian surat pernyataan ini saya buat dengan sebenarnya untuk digunakan sebagai kelengkapan permohonan pengurangan atau penghapusan sanksi administratif.', { align: J(), after: 240 }),
+      sign('Yang membuat pernyataan,', 'Wajib Pajak/Wakil/Kuasa***)', 15, true),
+      ...ket(['Beri tanda X pada yang sesuai.', '*) Diisi dalam hal permohonan pengurangan denda administratif PBB.', '**) Diisi dengan salah satu pilihan yang sesuai.', '***) Diisi dengan salah satu pilihan yang sesuai. Dalam hal surat pernyataan ditandatangani oleh Kuasa, harus dilampiri Surat Kuasa Khusus.']),
+      ...guide('PETUNJUK PENGISIAN SURAT PERNYATAAN TIDAK MENGAJUKAN GUGATAN DAN/ATAU UPAYA HUKUM LAINNYA', [
+        ...identGuide(1, 'surat pernyataan'),
+        [11, 'Nomor SKP dan/atau STP yang dimohonkan pengurangan atau penghapusan sanksi administratif.'],
+        [12, 'Tanggal terbit SKP dan/atau STP tersebut.'], [13, 'Jenis pajak yang tercantum dalam SKP dan/atau STP.'],
+        [14, 'Masa pajak atau tahun pajak SKP dan/atau STP.'], [15, 'Tanda tangan di atas meterai Rp10.000 dan nama Wajib Pajak/Wakil/Kuasa.']])
+    ]);
+    const khilaf = doc([
+      P('SURAT PERNYATAAN SANKSI ADMINISTRATIF TIMBUL KARENA', { align: C(), bold: true, after: 0 }),
+      P('KEKHILAFAN ATAU BUKAN KARENA KESALAHAN', { align: C(), bold: true, after: 320 }),
+      P('Saya yang bertanda tangan di bawah ini:', { after: 80 }),
+      ...ident([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+      P('Sehubungan dengan permohonan pengurangan atau penghapusan sanksi administratif:', { before: 160, after: 60 }),
+      fld('Nomor', 11), fld('Tanggal', 12),
+      P('dengan ini saya menyatakan bahwa:', { before: 120, after: 60 }),
+      line(), line(13),
+      P('dilakukan karena kekhilafan atau bukan karena kesalahan saya.', { after: 160 }),
+      P('Demikian Surat Pernyataan ini saya buat dengan sebenar-benarnya.', { after: 240 }),
+      sign('', 'Wajib Pajak/Wakil/Kuasa**)', 14, true),
+      ...ket(['Beri tanda X pada yang sesuai.', '*) Diisi dalam hal permohonan pengurangan denda administratif PBB.', '**) Diisi dengan salah satu pilihan yang sesuai. Dalam hal surat pernyataan ditandatangani oleh Kuasa, harus dilampiri Surat Kuasa Khusus.']),
+      ...guide('PETUNJUK PENGISIAN SURAT PERNYATAAN SANKSI ADMINISTRATIF TIMBUL KARENA KEKHILAFAN ATAU BUKAN KARENA KESALAHAN', [
+        ...identGuide(1, 'surat pernyataan'),
+        [11, 'Nomor SKP dan/atau STP yang dimohonkan pengurangan atau penghapusan sanksi administratif.'],
+        [12, 'Tanggal terbit SKP dan/atau STP tersebut.'],
+        [13, 'Sanksi administratif yang dimohonkan. Contoh: "Keterlambatan penyampaian Surat Pemberitahuan PPN Masa Pajak Agustus 2026 yang mengakibatkan timbulnya sanksi administratif berdasarkan Pasal 7 ayat (1) UU KUP sebesar Rp1.000.000,00 sebagaimana tercantum dalam STP Nomor …"'],
+        [14, 'Tanda tangan di atas meterai Rp10.000 dan nama Wajib Pajak/Wakil/Kuasa.']])
+    ]);
+    return [{ name: 'Format Surat Permohonan PSA.docx', doc: perm }, { name: 'Format Surat Pernyataan Tidak Mengajukan Gugatan.docx', doc: gug }, { name: 'Format Surat Pernyataan Kekhilafan.docx', doc: khilaf }];
+  }
+
+  return { blank, COLS, parseWorkbook, normalizeRow, build, pasalOptions, alasan, uraian, amounts, lampiranList, safe };
 })();
 if (typeof module !== 'undefined') module.exports = DocGen;

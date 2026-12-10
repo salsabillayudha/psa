@@ -19,6 +19,8 @@ Semuanya jalan di browser. Tidak ada server, tidak ada data yang dikirim ke mana
 2. Surat pernyataan tidak mengajukan gugatan dan/atau upaya hukum lainnya (Lampiran F KEP-239)
 3. Surat pernyataan sanksi timbul karena kekhilafan (Lampiran G KEP-239)
 
+**Format kosong.** Untuk WP yang mau mengisi sendiri: tiga format Word (surat permohonan dan dua surat pernyataan) dengan nomor isian dan petunjuk pengisian. File jadinya juga ada di folder `template/`.
+
 **Mode Excel.** Untuk banyak ketetapan sekaligus: unduh template, isi satu baris per SKP/STP, unggah, lalu unduh ZIP berisi surat untuk setiap baris.
 
 ## Struktur
@@ -31,6 +33,7 @@ src/docgen.js              pembaca Excel dan pembuat dokumen Word
 template/                  template Excel yang diunduh pengguna
 scripts/build.js           menggabungkan semuanya jadi index.html
 scripts/make_template.py   membuat template Excel
+scripts/make_blanks.js     membuat format kosong surat (.docx) di template/
 tests/engine.test.js       uji aturan terhadap contoh kasus di lampiran KEP-239
 ```
 
